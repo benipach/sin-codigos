@@ -1,32 +1,39 @@
 package com.sincodigos.game;
 
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.Game;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.ScreenUtils;
+import com.sincodigos.pantallas.PantallaMenu;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
-public class SinCodigosGame extends ApplicationAdapter {
+// Clase principal del juego: crea los recursos compartidos (batch y fuente) y maneja
+// el cambio entre pantallas. No dibuja nada por sí misma, de eso se encarga cada Screen.
+public class SinCodigosGame extends Game {
+    public static final float ANCHO_MUNDO = 640f;
+    public static final float ALTO_MUNDO = 480f;
+
     private SpriteBatch batch;
-    private Texture image;
+    private BitmapFont fuente;
 
     @Override
     public void create() {
+
         batch = new SpriteBatch();
-        image = new Texture("libgdx.png");
+        fuente = new BitmapFont();
+        setScreen(new PantallaMenu(this));
     }
 
-    @Override
-    public void render() {
-        ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
-        batch.begin();
-        batch.draw(image, 140, 210);
-        batch.end();
+    public SpriteBatch getBatch() {
+        return batch;
+    }
+
+    public BitmapFont getFuente() {
+        return fuente;
     }
 
     @Override
     public void dispose() {
+        super.dispose();
         batch.dispose();
-        image.dispose();
+        fuente.dispose();
     }
 }
