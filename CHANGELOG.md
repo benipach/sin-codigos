@@ -13,6 +13,15 @@ El formato se basa en Keep a Changelog.
 - Animacion de caminata y direccion para los enemigos.
 - Creditos de los recursos en `assets/CREDITOS.txt`.
 - Barra de vida sobre los enemigos.
+- Menu con botones (jugar, controles y salir); los controles ya no se muestran durante la partida.
+- Plata en montos de pesos argentinos, sorteada dentro de un rango segun la banda (mision: $160.000).
+- Al cumplir la mision aparece el cartel de mision completada y se sigue jugando.
+- Carteles en pixel art para mision completada y muerte; el de muerte reemplaza a la pantalla final.
+- Al morir se puede revivir en el refugio (R), perdiendo la plata, las armas y la mision en curso.
+- Nuestra banda (verde) con los otros dos protagonistas, paseo sin rumbo para todos los personajes
+  y cada banda apareciendo solo en su zona.
+- Refugio jugable (se entra y se sale con E), modo libre al empezar y mision recibida en la cama.
+- Algunos enemigos aparecen armados. Al morir dejan un billete y su arma; ya no hay monedas ni armas sueltas en el barrio.
 - Tercera banda (amarilla), neutral hasta que se la ataca, y barras de reputacion con las dos bandas
   (amenaza, neutral y amigable).
 - Armas (cuchillo, machete y armas de fuego (calibre 22, 9 mm y revolver)) con hotbar de 3 casillas (teclas 1 a 3),
