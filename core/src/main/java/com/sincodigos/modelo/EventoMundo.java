@@ -6,6 +6,7 @@ public enum EventoMundo {
     ITEM_RECOGIDO,
     PUERTA_ABIERTA,
     ATAQUE,
+    DISPARO,
     ENEMIGO_DERROTADO,
     DANIO_RECIBIDO
 }

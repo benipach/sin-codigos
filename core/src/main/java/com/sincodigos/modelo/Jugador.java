@@ -6,16 +6,21 @@ public class Jugador extends Entidad {
     public static final float TAMANIO = 24f;
     public static final int VIDA_MAXIMA = 100;
     public static final float VELOCIDAD = 140f;
-    public static final int DANIO_ATAQUE = 1;
-    public static final float ALCANCE_ATAQUE = 44f;
-    public static final float ENFRIAMIENTO_ATAQUE = 0.4f;
     public static final float TIEMPO_INVULNERABLE = 0.8f;
+    public static final int CANTIDAD_CASILLAS = 3;
+    private static final int NINGUNA_CASILLA = -1;
+    private static final float DURACION_ATAQUE = 0.2f;
+
+    // La hotbar: cada casilla guarda un arma, o null si está vacía.
+    private final Arma[] casillas = new Arma[CANTIDAD_CASILLAS];
+    private int casillaElegida = NINGUNA_CASILLA;
 
     private Direccion direccion = Direccion.ABAJO;
     private boolean moviendose;
     private int itemsRecogidos;
     private float tiempoHastaProximoAtaque;
     private float tiempoInvulnerable;
+    private float tiempoAtacando;
 
     public Jugador(float posicionX, float posicionY) {
         super(posicionX, posicionY, TAMANIO, TAMANIO, VIDA_MAXIMA);
@@ -26,6 +31,7 @@ public class Jugador extends Entidad {
 
         tiempoHastaProximoAtaque = Math.max(0f, tiempoHastaProximoAtaque - delta);
         tiempoInvulnerable = Math.max(0f, tiempoInvulnerable - delta);
+        tiempoAtacando = Math.max(0f, tiempoAtacando - delta);
 
         moviendose = direccionX != 0f || direccionY != 0f;
         if (!moviendose) {
@@ -61,7 +67,89 @@ public class Jugador extends Entidad {
     }
 
     public void registrarAtaque() {
-        tiempoHastaProximoAtaque = ENFRIAMIENTO_ATAQUE;
+        tiempoHastaProximoAtaque = getArma().getEnfriamiento();
+        tiempoAtacando = DURACION_ATAQUE;
+    }
+
+    // Mientras dura el golpe o el disparo, la vista muestra la animación de ataque.
+    public boolean estaAtacando() {
+        return tiempoAtacando > 0f;
+    }
+
+    // De 0 (recién empieza el ataque) a 1 (termina).
+    public float getProgresoAtaque() {
+        return 1f - tiempoAtacando / DURACION_ATAQUE;
+    }
+
+    // El arma con la que pega ahora: la de la casilla elegida, o el puño si no hay ninguna.
+    public Arma getArma() {
+        if (casillaElegida == NINGUNA_CASILLA) {
+            return Arma.PUNIO;
+        }
+        return casillas[casillaElegida];
+    }
+
+    // Guarda el arma en la primera casilla libre. Devuelve false si ya la tiene o no hay lugar.
+    public boolean agregarArma(Arma arma) {
+
+        for (int i = 0; i < CANTIDAD_CASILLAS; i++) {
+            if (casillas[i] == arma) {
+                return false;
+            }
+        }
+        for (int i = 0; i < CANTIDAD_CASILLAS; i++) {
+            if (casillas[i] == null) {
+                casillas[i] = arma;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Elegir la casilla que ya estaba elegida la suelta (vuelve al puño). Las vacías se ignoran.
+    public void elegirCasilla(int casilla) {
+
+        if (casillas[casilla] == null) {
+            return;
+        }
+        casillaElegida = casillaElegida == casilla ? NINGUNA_CASILLA : casilla;
+    }
+
+    public boolean tieneArma(Arma arma) {
+        for (Arma guardada : casillas) {
+            if (guardada == arma) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Una casilla vacía vale null.
+    public boolean hayCasillaLibre() {
+        return tieneArma(null);
+    }
+
+    // Pone el arma nueva en la casilla elegida y devuelve la que estaba.
+    public Arma cambiarArmaElegida(Arma nueva) {
+        Arma anterior = casillas[casillaElegida];
+        casillas[casillaElegida] = nueva;
+        return anterior;
+    }
+
+    // Vacía la casilla elegida, vuelve al puño y devuelve el arma que había.
+    public Arma soltarArma() {
+        Arma soltada = casillas[casillaElegida];
+        casillas[casillaElegida] = null;
+        casillaElegida = NINGUNA_CASILLA;
+        return soltada;
+    }
+
+    public Arma getArmaDeCasilla(int casilla) {
+        return casillas[casilla];
+    }
+
+    public int getCasillaElegida() {
+        return casillaElegida;
     }
 
     // Devuelve true si el golpe se aplicó; si está invulnerable lo ignora.

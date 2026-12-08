@@ -15,10 +15,12 @@ public class EntradaJugador extends InputAdapter {
     private boolean ataquePendiente;
     private boolean interaccionPendiente;
     private boolean pausaPendiente;
-    private boolean salirPendiente;
+    private boolean teclaQPendiente;
     private boolean silencioPendiente;
     private boolean subirVolumenPendiente;
     private boolean bajarVolumenPendiente;
+    // Casilla de la hotbar que se pidió (0, 1 o 2), o -1 si no se apretó ninguna.
+    private int casillaPendiente = -1;
 
     @Override
     public boolean keyDown(int tecla) {
@@ -43,6 +45,15 @@ public class EntradaJugador extends InputAdapter {
             case Input.Keys.SPACE:
                 ataquePendiente = true;
                 return true;
+            case Input.Keys.NUM_1:
+                casillaPendiente = 0;
+                return true;
+            case Input.Keys.NUM_2:
+                casillaPendiente = 1;
+                return true;
+            case Input.Keys.NUM_3:
+                casillaPendiente = 2;
+                return true;
             case Input.Keys.E:
                 interaccionPendiente = true;
                 return true;
@@ -50,7 +61,7 @@ public class EntradaJugador extends InputAdapter {
                 pausaPendiente = true;
                 return true;
             case Input.Keys.Q:
-                salirPendiente = true;
+                teclaQPendiente = true;
                 return true;
             case Input.Keys.M:
                 silencioPendiente = true;
@@ -116,15 +127,22 @@ public class EntradaJugador extends InputAdapter {
         return valor;
     }
 
+    public int consumirCasilla() {
+        int valor = casillaPendiente;
+        casillaPendiente = -1;
+        return valor;
+    }
+
     public boolean consumirPausa() {
         boolean valor = pausaPendiente;
         pausaPendiente = false;
         return valor;
     }
 
-    public boolean consumirSalir() {
-        boolean valor = salirPendiente;
-        salirPendiente = false;
+    // La Q hace dos cosas según el momento: soltar el arma jugando, o salir al menú en pausa.
+    public boolean consumirTeclaQ() {
+        boolean valor = teclaQPendiente;
+        teclaQPendiente = false;
         return valor;
     }
 

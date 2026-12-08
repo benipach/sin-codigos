@@ -102,8 +102,12 @@ public class PantallaJuego extends ScreenAdapter {
         if (entrada.consumirPausa()) {
             alternarPausa();
         }
-        if (entrada.consumirSalir() && estado == EstadoJuego.PAUSADO) {
-            cambiarPantalla(new PantallaMenu(juego));
+        if (entrada.consumirTeclaQ()) {
+            if (estado == EstadoJuego.PAUSADO) {
+                cambiarPantalla(new PantallaMenu(juego));
+            } else {
+                mundo.soltarArma();
+            }
         }
     }
 
@@ -123,6 +127,11 @@ public class PantallaJuego extends ScreenAdapter {
     private void actualizar(float delta) {
 
         tiempoAnimacion += delta;
+
+        int casilla = entrada.consumirCasilla();
+        if (casilla >= 0) {
+            mundo.getJugador().elegirCasilla(casilla);
+        }
 
         mundo.actualizar(
             delta,
@@ -148,6 +157,9 @@ public class PantallaJuego extends ScreenAdapter {
                     break;
                 case ATAQUE:
                     audio.reproducirAtaque();
+                    break;
+                case DISPARO:
+                    audio.reproducirDisparo();
                     break;
                 case DANIO_RECIBIDO:
                     audio.reproducirDanio();

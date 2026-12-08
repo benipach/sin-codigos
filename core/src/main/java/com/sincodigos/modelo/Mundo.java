@@ -3,6 +3,7 @@ package com.sincodigos.modelo;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.math.Rectangle;
 import com.sincodigos.mapa.Mapa;
 
@@ -14,7 +15,14 @@ public class Mundo {
     private static final String CAPA_ITEMS = "items";
     private static final String CAPA_ENEMIGOS = "enemigos";
     private static final String CAPA_PUERTAS = "puertas";
+    private static final String CAPA_ARMAS = "armas";
     private static final float MARGEN_ENTIDAD = 4f;
+    private static final float TAMANIO_ARMA = 32f;
+    private static final String CAPA_SPAWNS = "spawns";
+    private static final String SPAWN_TERCERA = "tercera";
+    private static final int CANTIDAD_TERCERA = 10;
+    private static final int REPUTACION_INICIAL_TERCERA = 6;
+    private static final int REPUTACION_FIJA_QUISPE = 1;
 
     private final Mapa mapa;
     private final Jugador jugador;
@@ -22,7 +30,12 @@ public class Mundo {
     private final List<Item> items = new ArrayList<>();
     private final List<Puerta> puertas = new ArrayList<>();
     private final List<EventoMundo> eventos = new ArrayList<>();
+    private final List<ArmaEnElPiso> armas = new ArrayList<>();
+    private final List<Bala> balas = new ArrayList<>();
     private final int itemsTotales;
+    private final Reputacion reputacionTercera = new Reputacion(REPUTACION_INICIAL_TERCERA);
+    // La de los rojos es simbólica: nunca cambia.
+    private final Reputacion reputacionQuispe = new Reputacion(REPUTACION_FIJA_QUISPE);
 
     private EstadoPartida estadoPartida = EstadoPartida.EN_CURSO;
     private Interactuable interactuableCercano;
@@ -36,13 +49,26 @@ public class Mundo {
         jugador = new Jugador(inicio.x + MARGEN_ENTIDAD, inicio.y + MARGEN_ENTIDAD);
 
         for (Rectangle rectangulo : mapa.getRectangulos(CAPA_ENEMIGOS)) {
-            enemigos.add(new Enemigo(rectangulo.x + MARGEN_ENTIDAD, rectangulo.y + MARGEN_ENTIDAD));
+            enemigos.add(new Enemigo(rectangulo.x + MARGEN_ENTIDAD, rectangulo.y + MARGEN_ENTIDAD, Banda.QUISPE));
+        }
+        // Los amarillos aparecen en los primeros puntos "tercera" de la capa de spawns.
+        int amarillos = 0;
+        for (RectangleMapObject objeto : mapa.getObjetos(CAPA_SPAWNS)) {
+            if (SPAWN_TERCERA.equals(objeto.getName()) && amarillos < CANTIDAD_TERCERA) {
+                Rectangle punto = objeto.getRectangle();
+                enemigos.add(new Enemigo(punto.x + MARGEN_ENTIDAD, punto.y + MARGEN_ENTIDAD, Banda.TERCERA));
+                amarillos++;
+            }
         }
         for (Rectangle rectangulo : mapa.getRectangulos(CAPA_ITEMS)) {
             items.add(new Item(rectangulo));
         }
         for (Rectangle rectangulo : mapa.getRectangulos(CAPA_PUERTAS)) {
             puertas.add(new Puerta(rectangulo));
+        }
+        // En Tiled, el nombre de cada objeto dice qué arma es (los mismos del enum Arma).
+        for (RectangleMapObject objeto : mapa.getObjetos(CAPA_ARMAS)) {
+            armas.add(new ArmaEnElPiso(Arma.valueOf(objeto.getName()), objeto.getRectangle()));
         }
 
         itemsTotales = items.size();
@@ -65,15 +91,17 @@ public class Mundo {
         if (quiereAtacar) {
             atacar();
         }
+        actualizarBalas(delta);
 
         for (Enemigo enemigo : enemigos) {
-            enemigo.actualizar(delta, jugador, this);
+            enemigo.actualizar(delta, jugador, esHostil(enemigo.getBanda()), this);
             if (enemigo.intentarAtacar(jugador)) {
                 eventos.add(EventoMundo.DANIO_RECIBIDO);
             }
         }
 
         recogerItems();
+        recogerArmas();
         actualizarEstadoPartida();
     }
 
@@ -100,6 +128,17 @@ public class Mundo {
                 return;
             }
         }
+        // Un arma que no tiene, pisada con la hotbar llena y una casilla elegida.
+        for (ArmaEnElPiso armaEnElPiso : armas) {
+            if (!armaEnElPiso.estaRecogida() && armaEnElPiso.getLimites().overlaps(jugador.getLimites())
+                    && !jugador.tieneArma(armaEnElPiso.getArma()) && !jugador.hayCasillaLibre()) {
+                CambioDeArma cambio = new CambioDeArma(jugador, armaEnElPiso);
+                if (cambio.estaDisponible()) {
+                    interactuableCercano = cambio;
+                    return;
+                }
+            }
+        }
     }
 
     private void interactuar() {
@@ -108,7 +147,9 @@ public class Mundo {
             return;
         }
         interactuableCercano.interactuar();
-        eventos.add(EventoMundo.PUERTA_ABIERTA);
+        eventos.add(interactuableCercano instanceof Puerta
+            ? EventoMundo.PUERTA_ABIERTA : EventoMundo.ITEM_RECOGIDO);
+        interactuableCercano = null;
     }
 
     private void atacar() {
@@ -118,17 +159,64 @@ public class Mundo {
         }
 
         jugador.registrarAtaque();
-        eventos.add(EventoMundo.ATAQUE);
+        Arma arma = jugador.getArma();
+        eventos.add(arma.esDeFuego() ? EventoMundo.DISPARO : EventoMundo.ATAQUE);
+
+        if (arma.esDeFuego()) {
+            // Las pistolas no dañan al instante: sale una bala hacia donde mira el jugador.
+            balas.add(new Bala(jugador.getCentroX(), jugador.getCentroY(), jugador.getDireccion(), arma));
+            return;
+        }
 
         for (Enemigo enemigo : enemigos) {
-            if (jugador.distanciaA(enemigo) <= Jugador.ALCANCE_ATAQUE) {
-                enemigo.recibirDanio(Jugador.DANIO_ATAQUE);
-                if (!enemigo.estaViva()) {
-                    eventos.add(EventoMundo.ENEMIGO_DERROTADO);
-                }
+            if (jugador.distanciaA(enemigo) <= arma.getAlcance()) {
+                daniar(enemigo, arma.getDanio());
             }
         }
         enemigos.removeIf(enemigo -> !enemigo.estaViva());
+    }
+
+    private void daniar(Enemigo enemigo, int danio) {
+        enemigo.recibirDanio(danio);
+        if (!enemigo.estaViva()) {
+            eventos.add(EventoMundo.ENEMIGO_DERROTADO);
+            if (enemigo.getBanda() == Banda.TERCERA) {
+                reputacionTercera.bajar(1);
+            }
+        }
+    }
+
+    private boolean esHostil(Banda banda) {
+        return getReputacion(banda).getNivel() == NivelReputacion.AMENAZA;
+    }
+
+    public Reputacion getReputacion(Banda banda) {
+        return banda == Banda.QUISPE ? reputacionQuispe : reputacionTercera;
+    }
+
+    // Mueve cada bala y la saca si chocó con una pared o le pegó a un enemigo.
+    private void actualizarBalas(float delta) {
+
+        for (int i = balas.size() - 1; i >= 0; i--) {
+            Bala bala = balas.get(i);
+            bala.actualizar(delta);
+
+            boolean terminada = hayColision(bala.getLimites());
+            for (Enemigo enemigo : enemigos) {
+                if (!terminada && enemigo.estaViva() && enemigo.getLimites().overlaps(bala.getLimites())) {
+                    daniar(enemigo, bala.getDanio());
+                    terminada = true;
+                }
+            }
+            if (terminada) {
+                balas.remove(i);
+            }
+        }
+        enemigos.removeIf(enemigo -> !enemigo.estaViva());
+    }
+
+    public List<Bala> getBalas() {
+        return balas;
     }
 
     private void recogerItems() {
@@ -140,6 +228,41 @@ public class Mundo {
                 eventos.add(EventoMundo.ITEM_RECOGIDO);
             }
         }
+    }
+
+    private void recogerArmas() {
+
+        for (ArmaEnElPiso armaEnElPiso : armas) {
+            if (!armaEnElPiso.getLimites().overlaps(jugador.getLimites())) {
+                armaEnElPiso.setRecienSoltada(false); // ya se alejó: se puede volver a juntar
+            } else if (!armaEnElPiso.estaRecogida() && !armaEnElPiso.esRecienSoltada()
+                    && jugador.agregarArma(armaEnElPiso.getArma())) {
+                armaEnElPiso.recoger();
+                eventos.add(EventoMundo.ITEM_RECOGIDO);
+            }
+        }
+    }
+
+    // Deja en el piso el arma de la casilla elegida. Con el puño no hace nada.
+    public void soltarArma() {
+
+        if (jugador.getCasillaElegida() < 0) {
+            return;
+        }
+        Rectangle lugar = new Rectangle(jugador.getCentroX() - TAMANIO_ARMA / 2f,
+            jugador.getCentroY() - TAMANIO_ARMA / 2f, TAMANIO_ARMA, TAMANIO_ARMA);
+        armas.add(new ArmaEnElPiso(jugador.soltarArma(), lugar));
+
+        // La soltada (y cualquier otra que tenga abajo) no se junta hasta que se aleje.
+        for (ArmaEnElPiso armaEnElPiso : armas) {
+            if (armaEnElPiso.getLimites().overlaps(jugador.getLimites())) {
+                armaEnElPiso.setRecienSoltada(true);
+            }
+        }
+    }
+
+    public List<ArmaEnElPiso> getArmas() {
+        return armas;
     }
 
     private void actualizarEstadoPartida() {

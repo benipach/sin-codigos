@@ -9,22 +9,33 @@ public class Enemigo extends Entidad {
     public static final float VELOCIDAD = 70f;
     public static final float RANGO_DETECCION = 160f;
     public static final float RANGO_PERDIDA = 240f;
+    public static final float RANGO_ALERTA = 500f;
     public static final float RANGO_ATAQUE = 30f;
     public static final int DANIO_ATAQUE = 10;
     public static final float ENFRIAMIENTO_ATAQUE = 1f;
 
+    private final Banda banda;
     private EstadoIA estado = EstadoIA.IDLE;
     private float tiempoHastaProximoAtaque;
+    private boolean alertado;
+    private Direccion direccion = Direccion.ABAJO;
 
-    public Enemigo(float posicionX, float posicionY) {
+    public Enemigo(float posicionX, float posicionY, Banda banda) {
         super(posicionX, posicionY, TAMANIO, TAMANIO, VIDA_MAXIMA);
+        this.banda = banda;
     }
 
-    public void actualizar(float delta, Jugador jugador, Mundo mundo) {
+    // hostil: si su banda ataca al jugador apenas lo ve.
+    public void actualizar(float delta, Jugador jugador, boolean hostil, Mundo mundo) {
 
         tiempoHastaProximoAtaque = Math.max(0f, tiempoHastaProximoAtaque - delta);
 
-        actualizarEstado(distanciaA(jugador));
+        // Uno que no es hostil se queda quieto, salvo que le hayan pegado.
+        if (hostil || alertado) {
+            actualizarEstado(distanciaA(jugador));
+        } else {
+            estado = EstadoIA.IDLE;
+        }
 
         if (estado == EstadoIA.CHASE) {
             perseguir(delta, jugador, mundo);
@@ -41,9 +52,19 @@ public class Enemigo extends Entidad {
             estado = EstadoIA.CHASE;
         } else if (estado != EstadoIA.IDLE && distancia <= RANGO_PERDIDA) {
             estado = EstadoIA.CHASE;
+        } else if (alertado && distancia <= RANGO_ALERTA) {
+            estado = EstadoIA.CHASE;
         } else {
             estado = EstadoIA.IDLE;
+            alertado = false;
         }
+    }
+
+    // Si le pegan queda alertado y viene a buscarte, aunque le hayan disparado de lejos.
+    @Override
+    public void recibirDanio(int cantidad) {
+        super.recibirDanio(cantidad);
+        alertado = true;
     }
 
     private void perseguir(float delta, Jugador jugador, Mundo mundo) {
@@ -58,6 +79,13 @@ public class Enemigo extends Entidad {
         float desplazamientoX = diferenciaX / distancia * VELOCIDAD * delta;
         float desplazamientoY = diferenciaY / distancia * VELOCIDAD * delta;
         moverConColisiones(desplazamientoX, desplazamientoY, mundo);
+
+        // Mira hacia donde está más lejos el jugador: de costado o arriba/abajo.
+        if (Math.abs(diferenciaX) > Math.abs(diferenciaY)) {
+            direccion = diferenciaX > 0f ? Direccion.DERECHA : Direccion.IZQUIERDA;
+        } else {
+            direccion = diferenciaY > 0f ? Direccion.ARRIBA : Direccion.ABAJO;
+        }
     }
 
     // Si está en ATTACK y ya pasó el enfriamiento, golpea. Devuelve true si el golpe llegó.
@@ -74,7 +102,19 @@ public class Enemigo extends Entidad {
         return golpeo;
     }
 
+    public Banda getBanda() {
+        return banda;
+    }
+
     public EstadoIA getEstado() {
         return estado;
+    }
+
+    public Direccion getDireccion() {
+        return direccion;
+    }
+
+    public boolean estaMoviendose() {
+        return estado == EstadoIA.CHASE;
     }
 }

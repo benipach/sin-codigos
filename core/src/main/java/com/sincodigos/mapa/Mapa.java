@@ -86,6 +86,21 @@ public class Mapa {
         return rectangulos;
     }
 
+    // Igual que getRectangulos, pero devuelve el objeto entero para poder leer su nombre.
+    public List<RectangleMapObject> getObjetos(String nombreCapa) {
+
+        List<RectangleMapObject> objetos = new ArrayList<>();
+        MapLayer capa = mapaTiled.getLayers().get(nombreCapa);
+        if (capa == null) {
+            return objetos;
+        }
+
+        for (RectangleMapObject objeto : capa.getObjects().getByType(RectangleMapObject.class)) {
+            objetos.add(objeto);
+        }
+        return objetos;
+    }
+
     public float getAnchoEnPixeles() {
         return anchoEnTiles * tamanioTile;
     }

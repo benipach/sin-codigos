@@ -16,6 +16,7 @@ public class GestorAudio {
     private final Sound sonidoRecoger;
     private final Sound sonidoPuerta;
     private final Sound sonidoAtaque;
+    private final Sound sonidoDisparo;
     private final Sound sonidoDanio;
     private final Sound sonidoVictoria;
     private final Sound sonidoDerrota;
@@ -25,12 +26,13 @@ public class GestorAudio {
 
     public GestorAudio() {
 
-        musicaFondo = Gdx.audio.newMusic(Gdx.files.internal("audio/musica_fondo.wav"));
+        musicaFondo = Gdx.audio.newMusic(Gdx.files.internal("audio/musica_fondo.ogg"));
         musicaFondo.setLooping(true);
 
         sonidoRecoger = Gdx.audio.newSound(Gdx.files.internal("audio/recoger.wav"));
         sonidoPuerta = Gdx.audio.newSound(Gdx.files.internal("audio/puerta.wav"));
         sonidoAtaque = Gdx.audio.newSound(Gdx.files.internal("audio/ataque.wav"));
+        sonidoDisparo = Gdx.audio.newSound(Gdx.files.internal("audio/disparo.wav"));
         sonidoDanio = Gdx.audio.newSound(Gdx.files.internal("audio/danio.wav"));
         sonidoVictoria = Gdx.audio.newSound(Gdx.files.internal("audio/victoria.wav"));
         sonidoDerrota = Gdx.audio.newSound(Gdx.files.internal("audio/derrota.wav"));
@@ -63,6 +65,10 @@ public class GestorAudio {
 
     public void reproducirAtaque() {
         reproducirEfecto(sonidoAtaque);
+    }
+
+    public void reproducirDisparo() {
+        reproducirEfecto(sonidoDisparo);
     }
 
     public void reproducirDanio() {
@@ -115,6 +121,7 @@ public class GestorAudio {
         sonidoRecoger.dispose();
         sonidoPuerta.dispose();
         sonidoAtaque.dispose();
+        sonidoDisparo.dispose();
         sonidoDanio.dispose();
         sonidoVictoria.dispose();
         sonidoDerrota.dispose();
