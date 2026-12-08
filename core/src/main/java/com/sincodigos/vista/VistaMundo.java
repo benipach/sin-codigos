@@ -8,18 +8,21 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.sincodigos.modelo.Aliado;
 import com.sincodigos.modelo.Arma;
 import com.sincodigos.modelo.ArmaEnElPiso;
 import com.sincodigos.modelo.Bala;
 import com.sincodigos.modelo.Banda;
+import com.sincodigos.modelo.Billete;
 import com.sincodigos.modelo.Enemigo;
+import com.sincodigos.modelo.Direccion;
 import com.sincodigos.modelo.Entidad;
-import com.sincodigos.modelo.Item;
 import com.sincodigos.modelo.Jugador;
 import com.sincodigos.modelo.Mundo;
 import com.sincodigos.modelo.Puerta;
+import com.sincodigos.modelo.TipoAliado;
 
-// Dibuja el contenido del Mundo (puertas, ítems, enemigos y jugador) usando las texturas.
+// Dibuja el contenido del Mundo (puertas, armas tiradas, enemigos, jugador y balas) usando las texturas.
 // Es la única parte que conoce los sprites: el modelo solo tiene posiciones y reglas.
 public class VistaMundo {
     private static final float TAMANIO_SPRITE = 32f;
@@ -32,19 +35,24 @@ public class VistaMundo {
 
     private final Texture texturaPixel = crearPixel();
 
-    private final Texture texturaItem = cargarTextura("sprites/item.png");
     private final Texture texturaPuertaCerrada = cargarTextura("sprites/puerta_cerrada.png");
     private final Texture texturaPuertaAbierta = cargarTextura("sprites/puerta_abierta.png");
     private final AnimacionPersonaje animacionJugador = new AnimacionPersonaje("sprites/jugador.png");
     private final AnimacionPersonaje animacionAtaque = new AnimacionPersonaje("sprites/jugador_ataque.png");
+    private final Texture texturaBillete = cargarTextura("sprites/billete.png");
     private final Texture texturaBala = cargarTextura("sprites/bala.png");
     private final AnimacionPersonaje animacionEnemigo = new AnimacionPersonaje("sprites/enemigo.png");
     private final AnimacionPersonaje animacionTercera = new AnimacionPersonaje("sprites/enemigo_tercera.png");
 
+    private final EnumMap<TipoAliado, AnimacionPersonaje> animacionesAliados = new EnumMap<>(TipoAliado.class);
     private final EnumMap<Arma, Texture> texturasArmas = new EnumMap<>(Arma.class);
     private final EnumMap<Arma, TextureRegion> armasEnMano = new EnumMap<>(Arma.class);
 
     public VistaMundo() {
+        for (TipoAliado tipo : TipoAliado.values()) {
+            String ruta = "sprites/aliado_" + tipo.name().toLowerCase(Locale.ROOT) + ".png";
+            animacionesAliados.put(tipo, new AnimacionPersonaje(ruta));
+        }
         // El puño no tiene imagen. Cada arma tiene dos: arma_... (piso e inventario) y
         // mano_... (vista desde arriba y apuntando a la derecha).
         for (Arma arma : Arma.values()) {
@@ -70,9 +78,9 @@ public class VistaMundo {
             batch.draw(textura, puerta.getLimites().x, puerta.getLimites().y);
         }
 
-        for (Item item : mundo.getItems()) {
-            if (!item.estaRecogido()) {
-                batch.draw(texturaItem, item.getLimites().x, item.getLimites().y);
+        for (Billete billete : mundo.getBilletes()) {
+            if (!billete.estaRecogido()) {
+                batch.draw(texturaBillete, billete.getLimites().x, billete.getLimites().y);
             }
         }
 
@@ -83,12 +91,23 @@ public class VistaMundo {
             }
         }
 
+        for (Aliado aliado : mundo.getAliados()) {
+            batch.draw(
+                animacionesAliados.get(aliado.getTipo())
+                    .getCuadro(aliado.getDireccion(), aliado.estaMoviendose(), tiempoAnimacion),
+                aliado.getPosicionX() - DESFASE_SPRITE,
+                aliado.getPosicionY() - DESFASE_SPRITE);
+        }
+
         for (Enemigo enemigo : mundo.getEnemigos()) {
             AnimacionPersonaje animacion = enemigo.getBanda() == Banda.TERCERA ? animacionTercera : animacionEnemigo;
             batch.draw(
                 animacion.getCuadro(enemigo.getDireccion(), enemigo.estaMoviendose(), tiempoAnimacion),
                 enemigo.getPosicionX() - DESFASE_SPRITE,
                 enemigo.getPosicionY() - DESFASE_SPRITE);
+            if (enemigo.getArma() != Arma.PUNIO) {
+                dibujarArmaEnMano(batch, enemigo, enemigo.getDireccion(), enemigo.getArma(), 0f);
+            }
             dibujarBarraVida(batch, enemigo);
         }
 
@@ -146,17 +165,22 @@ public class VistaMundo {
         batch.draw(cuerpo, jugador.getPosicionX() - DESFASE_SPRITE, jugador.getPosicionY() - DESFASE_SPRITE);
 
         if (arma != Arma.PUNIO) {
-            dibujarArmaEnMano(batch, jugador);
+            // Tajo: el cuchillo y el machete barren un arco mientras dura el ataque.
+            float giroTajo = jugador.estaAtacando() && !arma.esDeFuego()
+                ? ARCO_TAJO / 2f - ARCO_TAJO * jugador.getProgresoAtaque()
+                : 0f;
+            dibujarArmaEnMano(batch, jugador, jugador.getDireccion(), arma, giroTajo);
         }
     }
 
     // El arma es una capa aparte: se dibuja encima, un poco adelante y girada hacia donde mira.
-    private void dibujarArmaEnMano(SpriteBatch batch, Jugador jugador) {
+    private void dibujarArmaEnMano(SpriteBatch batch, Entidad portador, Direccion direccion,
+                                   Arma arma, float giroTajo) {
 
         float angulo = 0f;
         float adelanteX = 0f;
         float adelanteY = 0f;
-        switch (jugador.getDireccion()) {
+        switch (direccion) {
             case DERECHA:
                 angulo = 0f;
                 adelanteX = DISTANCIA_MANO;
@@ -175,27 +199,25 @@ public class VistaMundo {
                 break;
         }
 
-        // Tajo: el cuchillo y el machete barren un arco mientras dura el ataque.
-        if (jugador.estaAtacando() && !jugador.getArma().esDeFuego()) {
-            angulo += ARCO_TAJO / 2f - ARCO_TAJO * jugador.getProgresoAtaque();
-        }
-
         float mitad = TAMANIO_SPRITE / 2f;
         // Los parámetros de draw: región, x, y, centro de giro, tamaño, escala y ángulo.
-        batch.draw(armasEnMano.get(jugador.getArma()),
-            jugador.getCentroX() + adelanteX - mitad, jugador.getCentroY() + adelanteY - mitad,
-            mitad, mitad, TAMANIO_SPRITE, TAMANIO_SPRITE, 1f, 1f, angulo);
+        batch.draw(armasEnMano.get(arma),
+            portador.getCentroX() + adelanteX - mitad, portador.getCentroY() + adelanteY - mitad,
+            mitad, mitad, TAMANIO_SPRITE, TAMANIO_SPRITE, 1f, 1f, angulo + giroTajo);
     }
 
     public void dispose() {
-        texturaItem.dispose();
         texturaPuertaCerrada.dispose();
         texturaPuertaAbierta.dispose();
         animacionJugador.dispose();
         animacionEnemigo.dispose();
         animacionTercera.dispose();
+        for (AnimacionPersonaje animacion : animacionesAliados.values()) {
+            animacion.dispose();
+        }
         animacionAtaque.dispose();
         texturaBala.dispose();
+        texturaBillete.dispose();
         for (TextureRegion region : armasEnMano.values()) {
             region.getTexture().dispose();
         }

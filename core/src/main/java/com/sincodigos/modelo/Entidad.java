@@ -48,12 +48,21 @@ public abstract class Entidad {
         vida = Math.max(0, vida - cantidad);
     }
 
+    public void curarDelTodo() {
+        vida = vidaMaxima;
+    }
+
     public boolean estaViva() {
         return vida > 0;
     }
 
     public Rectangle getLimites() {
         return new Rectangle(posicionX, posicionY, ancho, alto);
+    }
+
+    public void setPosicion(float x, float y) {
+        posicionX = x;
+        posicionY = y;
     }
 
     public float getPosicionX() {

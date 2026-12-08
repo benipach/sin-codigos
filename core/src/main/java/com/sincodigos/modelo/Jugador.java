@@ -1,7 +1,7 @@
 package com.sincodigos.modelo;
 
 // El personaje que controla el jugador. Se mueve en 8 direcciones, ataca cuerpo a cuerpo,
-// junta ítems y tiene un instante de invulnerabilidad después de recibir daño.
+// junta plata y tiene un instante de invulnerabilidad después de recibir daño.
 public class Jugador extends Entidad {
     public static final float TAMANIO = 24f;
     public static final int VIDA_MAXIMA = 100;
@@ -17,7 +17,7 @@ public class Jugador extends Entidad {
 
     private Direccion direccion = Direccion.ABAJO;
     private boolean moviendose;
-    private int itemsRecogidos;
+    private int plata;
     private float tiempoHastaProximoAtaque;
     private float tiempoInvulnerable;
     private float tiempoAtacando;
@@ -163,8 +163,17 @@ public class Jugador extends Entidad {
         return true;
     }
 
-    public void sumarItem() {
-        itemsRecogidos++;
+    // Al morir se pierde la plata y todas las armas.
+    public void perderTodo() {
+        plata = 0;
+        for (int i = 0; i < CANTIDAD_CASILLAS; i++) {
+            casillas[i] = null;
+        }
+        casillaElegida = NINGUNA_CASILLA;
+    }
+
+    public void sumarPlata(int cantidad) {
+        plata += cantidad;
     }
 
     public boolean estaInvulnerable() {
@@ -179,7 +188,7 @@ public class Jugador extends Entidad {
         return moviendose;
     }
 
-    public int getItemsRecogidos() {
-        return itemsRecogidos;
+    public int getPlata() {
+        return plata;
     }
 }

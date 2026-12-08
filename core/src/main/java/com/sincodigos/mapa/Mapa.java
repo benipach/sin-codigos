@@ -17,7 +17,8 @@ import com.badlogic.gdx.math.Rectangle;
 // Carga el mapa hecho en Tiled (.tmx), lo dibuja y responde preguntas sobre él:
 // ¿este rectángulo choca con una pared? ¿dónde están los objetos de cada capa?
 // Convención del mapa: la capa de tiles "paredes" es sólida; las capas de objetos
-// "inicio", "items", "enemigos" y "puertas" dicen dónde va cada cosa.
+// "inicio", "enemigos", "puertas", "armas", "spawns", "accesos" y "misiones" dicen
+// dónde va cada cosa.
 public class Mapa {
     private static final String CAPA_PAREDES = "paredes";
 

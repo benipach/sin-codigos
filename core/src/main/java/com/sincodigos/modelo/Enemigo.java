@@ -1,9 +1,9 @@
 package com.sincodigos.modelo;
 
 // Enemigo con IA simple de tres estados:
-// IDLE (quieto) -> CHASE (persigue si el jugador entra en su rango de detección)
+// IDLE (pasea) -> CHASE (persigue si el jugador entra en su rango de detección)
 // -> ATTACK (golpea si el jugador está muy cerca).
-public class Enemigo extends Entidad {
+public class Enemigo extends Personaje {
     public static final float TAMANIO = 24f;
     public static final int VIDA_MAXIMA = 3;
     public static final float VELOCIDAD = 70f;
@@ -15,14 +15,15 @@ public class Enemigo extends Entidad {
     public static final float ENFRIAMIENTO_ATAQUE = 1f;
 
     private final Banda banda;
+    private final Arma arma;
     private EstadoIA estado = EstadoIA.IDLE;
     private float tiempoHastaProximoAtaque;
     private boolean alertado;
-    private Direccion direccion = Direccion.ABAJO;
 
     public Enemigo(float posicionX, float posicionY, Banda banda) {
-        super(posicionX, posicionY, TAMANIO, TAMANIO, VIDA_MAXIMA);
+        super(posicionX, posicionY, TAMANIO, VIDA_MAXIMA);
         this.banda = banda;
+        this.arma = banda.sortearArma();
     }
 
     // hostil: si su banda ataca al jugador apenas lo ve.
@@ -37,7 +38,12 @@ public class Enemigo extends Entidad {
             estado = EstadoIA.IDLE;
         }
 
-        if (estado == EstadoIA.CHASE) {
+        if (estado == EstadoIA.IDLE) {
+            pasear(delta, mundo);
+            return;
+        }
+        moviendose = estado == EstadoIA.CHASE;
+        if (moviendose) {
             perseguir(delta, jugador, mundo);
         }
     }
@@ -102,19 +108,15 @@ public class Enemigo extends Entidad {
         return golpeo;
     }
 
+    public Arma getArma() {
+        return arma;
+    }
+
     public Banda getBanda() {
         return banda;
     }
 
     public EstadoIA getEstado() {
         return estado;
-    }
-
-    public Direccion getDireccion() {
-        return direccion;
-    }
-
-    public boolean estaMoviendose() {
-        return estado == EstadoIA.CHASE;
     }
 }

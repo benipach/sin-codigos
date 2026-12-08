@@ -168,3 +168,9 @@ Gastón (espera, caminata y ataque). Adaptación de Top Down Runner de tokka con
 Armas, bala y efecto de disparo. Pixel art y síntesis de audio originales para Sin Códigos con OpenAI Codex. CC0 1.0. https://creativecommons.org/publicdomain/zero/1.0/
 
 Barras e iconos de reputacion: pixel art propio de Sin Codigos, generado con Claude (Anthropic).
+
+aliado_pandillero.png: pandillero del pack (adaptado de Top Down Runner, de tokka, CC BY 3.0) repintado en verde con Claude (Anthropic).
+
+billete.png: pixel art propio de Sin Codigos, generado con Claude (Anthropic).
+
+sprites/cartel_mision.png y sprites/cartel_muerto.png: dibujados con Claude (IA) para este proyecto.

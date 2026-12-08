@@ -22,6 +22,7 @@ import com.sincodigos.modelo.Interactuable;
 import com.sincodigos.modelo.Jugador;
 import com.sincodigos.modelo.Mundo;
 import com.sincodigos.modelo.NivelReputacion;
+import com.sincodigos.modelo.Pesos;
 import com.sincodigos.modelo.Reputacion;
 
 // Interfaz fija sobre la pantalla (vida, ítems, volumen, mensajes y menú de pausa).
@@ -30,11 +31,10 @@ import com.sincodigos.modelo.Reputacion;
 public class Hud {
     private static final float ANCHO_BARRA_VIDA = 200f;
     private static final float ALTO_BARRA_VIDA = 14f;
-    private static final String TEXTO_AYUDA =
-        "WASD | ESPACIO: atacar | 1-3: armas | Q: soltar | E: usar | M: mute | -/+ | ESC: pausa";
     private static final float TAMANIO_CASILLA = 40f;
     private static final float SEPARACION_CASILLAS = 6f;
-    private static final float CASILLAS_Y = 44f;
+    private static final float CASILLAS_Y = 16f;
+    private static final float DURACION_CARTEL_MISION = 4f;
     // Medidas de barra_reputacion.png: 148x14, con un borde de 2 px.
     private static final float ANCHO_BARRA_REPUTACION = 148f;
     private static final float BORDE_BARRA = 2f;
@@ -45,12 +45,15 @@ public class Hud {
     private final Texture texturaPixel;
     private final Image barraVida;
     private final Label etiquetaVida;
-    private final Label etiquetaItems;
+    private final Label etiquetaPlata;
     private final Label etiquetaVolumen;
     private final Label etiquetaIndicacion;
     private final Label etiquetaPausa;
     private final Image fondoPausa;
-    private final Label etiquetaArma;
+    private final Image cartelMision;
+    private final Image cartelMuerto;
+    private float tiempoCartelMision;
+    private final Label etiquetaMision;
     private final Image marcoElegido;
     private final Image barraRojos;
     private final Image barraAmarillos;
@@ -60,6 +63,9 @@ public class Hud {
     private final Texture texturaRelleno = cargarTextura("sprites/barra_relleno.png");
     private final Texture texturaIconoRojos = cargarTextura("sprites/icono_rojos.png");
     private final Texture texturaIconoAmarillos = cargarTextura("sprites/icono_amarillos.png");
+    private final Texture texturaCartelMision = cargarTextura("sprites/cartel_mision.png");
+    private final Texture texturaCartelMuerto = cargarTextura("sprites/cartel_muerto.png");
+    private final Texture texturaBillete = cargarTextura("sprites/billete.png");
     private final Image[] iconosCasillas = new Image[Jugador.CANTIDAD_CASILLAS];
     private final EnumMap<Arma, TextureRegionDrawable> iconosArmas = new EnumMap<>(Arma.class);
 
@@ -79,11 +85,9 @@ public class Hud {
         Image fondoBarra = crearRectangulo(Color.DARK_GRAY, 10f, 434f, ANCHO_BARRA_VIDA, ALTO_BARRA_VIDA);
         barraVida = crearRectangulo(Color.RED, 10f, 434f, ANCHO_BARRA_VIDA, ALTO_BARRA_VIDA);
         etiquetaVida = crearEtiqueta(estilo, 10f, 454f, 300f, Align.left);
-        etiquetaItems = crearEtiqueta(estilo, 10f, 408f, 300f, Align.left);
+        etiquetaPlata = crearEtiqueta(estilo, 48f, 408f, 260f, Align.left);
         etiquetaVolumen = crearEtiqueta(estilo, 330f, 454f, 300f, Align.right);
-        etiquetaIndicacion = crearEtiqueta(estilo, 0f, 96f, SinCodigosGame.ANCHO_MUNDO, Align.center);
-        Label etiquetaAyuda = crearEtiqueta(estilo, 10f, 20f, 620f, Align.left);
-        etiquetaAyuda.setText(TEXTO_AYUDA);
+        etiquetaIndicacion = crearEtiqueta(estilo, 0f, 68f, SinCodigosGame.ANCHO_MUNDO, Align.center);
 
         fondoPausa = crearRectangulo(new Color(0f, 0f, 0f, 0.6f), 0f, 0f,
             SinCodigosGame.ANCHO_MUNDO, SinCodigosGame.ALTO_MUNDO);
@@ -95,18 +99,21 @@ public class Hud {
         escenario.addActor(fondoBarra);
         escenario.addActor(barraVida);
         escenario.addActor(etiquetaVida);
-        escenario.addActor(etiquetaItems);
+        // El dibujo del billete reemplaza a la palabra "Plata".
+        Image iconoPlata = new Image(texturaBillete);
+        iconoPlata.setPosition(10f, 402f);
+        escenario.addActor(iconoPlata);
+        escenario.addActor(etiquetaPlata);
         escenario.addActor(etiquetaVolumen);
         escenario.addActor(etiquetaIndicacion);
-        escenario.addActor(etiquetaAyuda);
 
         // Marco amarillo que va detrás de la casilla elegida.
         marcoElegido = crearRectangulo(Color.YELLOW, 0f, CASILLAS_Y - 3f,
             TAMANIO_CASILLA + 6f, TAMANIO_CASILLA + 6f);
         escenario.addActor(marcoElegido);
         crearHotbar(estilo);
-        etiquetaArma = crearEtiqueta(estilo, 10f, 388f, 300f, Align.left);
-        escenario.addActor(etiquetaArma);
+        etiquetaMision = crearEtiqueta(estilo, 10f, 380f, 300f, Align.left);
+        escenario.addActor(etiquetaMision);
 
         // Reputación con cada banda, arriba a la derecha.
         etiquetaRojos = crearEtiqueta(estilo, REPUTACION_X, 428f, ANCHO_BARRA_REPUTACION, Align.right);
@@ -116,6 +123,12 @@ public class Hud {
         barraRojos = crearBarraReputacion(texturaIconoRojos, 414f);
         barraAmarillos = crearBarraReputacion(texturaIconoAmarillos, 376f);
 
+        // Carteles: son imágenes centradas que ocupan solo una parte de la pantalla.
+        // El de misión va arriba del jugador porque se sigue jugando mientras se ve.
+        cartelMision = crearCartel(texturaCartelMision, 268f);
+        cartelMuerto = crearCartel(texturaCartelMuerto,
+            (SinCodigosGame.ALTO_MUNDO - texturaCartelMuerto.getHeight()) / 2f);
+
         escenario.addActor(fondoPausa);
         escenario.addActor(etiquetaPausa);
     }
@@ -124,6 +137,15 @@ public class Hud {
         Texture textura = new Texture(ruta);
         textura.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         return textura;
+    }
+
+    // Crea un cartel oculto, centrado a lo ancho.
+    private Image crearCartel(Texture textura, float y) {
+        Image cartel = new Image(textura);
+        cartel.setPosition((SinCodigosGame.ANCHO_MUNDO - textura.getWidth()) / 2f, y);
+        cartel.setVisible(false);
+        escenario.addActor(cartel);
+        return cartel;
     }
 
     // Arma una barra: ícono, fondo con los tres tercios y relleno. Devuelve el relleno.
@@ -147,7 +169,8 @@ public class Hud {
     private void mostrarReputacion(Image relleno, Label etiqueta, String banda, Reputacion reputacion) {
 
         float anchoInterior = ANCHO_BARRA_REPUTACION - 2f * BORDE_BARRA;
-        relleno.setWidth(anchoInterior * reputacion.getValor() / Reputacion.MAXIMA);
+        // El +1 hace que el 0 ocupe un pedacito en vez de nada.
+        relleno.setWidth(anchoInterior * (reputacion.getValor() + 1) / (Reputacion.MAXIMA + 1));
         relleno.setColor(colorDe(reputacion.getNivel()));
         etiqueta.setText(banda + ": " + reputacion.getNivel().getNombre());
     }
@@ -218,9 +241,9 @@ public class Hud {
 
         barraVida.setWidth(ANCHO_BARRA_VIDA * proporcionVida);
         etiquetaVida.setText("Vida: " + jugador.getVida() + " / " + jugador.getVidaMaxima());
-        etiquetaItems.setText("Monedas: " + jugador.getItemsRecogidos() + " / " + mundo.getItemsTotales());
+        etiquetaPlata.setText(Pesos.formatear(jugador.getPlata()));
         etiquetaVolumen.setText(textoVolumen);
-        etiquetaArma.setText("Arma: " + jugador.getArma().getNombre());
+        etiquetaMision.setText(mundo.getMision().getTexto());
         mostrarReputacion(barraRojos, etiquetaRojos, "Rojos", mundo.getReputacion(Banda.QUISPE));
         mostrarReputacion(barraAmarillos, etiquetaAmarillos, "Amarillos", mundo.getReputacion(Banda.TERCERA));
 
@@ -235,6 +258,30 @@ public class Hud {
 
         Interactuable cercano = mundo.getInteractuableCercano();
         etiquetaIndicacion.setText(cercano != null ? cercano.getTextoIndicacion() : "");
+    }
+
+    public void mostrarMisionCompletada() {
+        tiempoCartelMision = DURACION_CARTEL_MISION;
+        cartelMision.setVisible(true);
+    }
+
+    public void mostrarMuerte() {
+        cartelMision.setVisible(false);
+        etiquetaIndicacion.setVisible(false);
+        cartelMuerto.setVisible(true);
+    }
+
+    public void ocultarMuerte() {
+        cartelMuerto.setVisible(false);
+        etiquetaIndicacion.setVisible(true);
+    }
+
+    // Cuenta el tiempo del cartel. Como solo se llama mientras se juega, en pausa no corre.
+    public void pasarTiempo(float delta) {
+        tiempoCartelMision = Math.max(0f, tiempoCartelMision - delta);
+        if (tiempoCartelMision == 0f) {
+            cartelMision.setVisible(false);
+        }
     }
 
     public void mostrarPausa(boolean visible) {
@@ -261,6 +308,9 @@ public class Hud {
         texturaRelleno.dispose();
         texturaIconoRojos.dispose();
         texturaIconoAmarillos.dispose();
+        texturaCartelMision.dispose();
+        texturaCartelMuerto.dispose();
+        texturaBillete.dispose();
         for (TextureRegionDrawable icono : iconosArmas.values()) {
             icono.getRegion().getTexture().dispose();
         }

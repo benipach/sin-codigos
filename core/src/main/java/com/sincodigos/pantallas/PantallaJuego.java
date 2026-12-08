@@ -1,6 +1,10 @@
 package com.sincodigos.pantallas;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -17,27 +21,37 @@ import com.sincodigos.mapa.Mapa;
 import com.sincodigos.modelo.EstadoPartida;
 import com.sincodigos.modelo.EventoMundo;
 import com.sincodigos.modelo.Mundo;
+import com.sincodigos.modelo.Partida;
 import com.sincodigos.vista.VistaMundo;
 
 // Pantalla de la partida en curso. Une las piezas: lee la entrada, actualiza el Mundo,
 // mueve la cámara detrás del jugador, dibuja el mapa y el mundo, y por último el HUD.
-// Tiene dos estados internos: JUGANDO y PAUSADO. Al terminar la partida pasa a PantallaFin.
+// Tiene tres estados internos: JUGANDO, PAUSADO y MUERTO (el mundo queda quieto con el cartel).
 public class PantallaJuego extends ScreenAdapter {
-    private static final String RUTA_MAPA = "mapas/mapa1.tmx";
+    private static final String BARRIO = "barrio";
+    private static final String REFUGIO = "refugio";
+    private static final String RUTA_BARRIO = "mapas/mapa1.tmx";
     // Evita que un tirón de rendimiento haga "saltar" a los personajes a través de las paredes.
     private static final float DELTA_MAXIMO = 0.05f;
+    // Cuánto puede bajar la cámara más allá del mapa, para que el HUD no tape al jugador.
+    private static final float MARGEN_HUD = 68f;
 
     private enum EstadoJuego {
         JUGANDO,
-        PAUSADO
+        PAUSADO,
+        MUERTO
     }
 
     private final SinCodigosGame juego;
     private final GestorAudio audio;
     private final OrthographicCamera camara;
     private final Viewport viewport;
-    private final Mapa mapa;
-    private final Mundo mundo;
+    private final Partida partida = new Partida();
+    // Cada lugar se carga la primera vez y queda guardado: al volver está como se dejó.
+    private final Map<String, Mapa> mapas = new HashMap<>();
+    private final Map<String, Mundo> mundos = new HashMap<>();
+    private Mapa mapa;
+    private Mundo mundo;
     private final VistaMundo vistaMundo;
     private final Hud hud;
     private final EntradaJugador entrada;
@@ -53,11 +67,24 @@ public class PantallaJuego extends ScreenAdapter {
 
         camara = new OrthographicCamera();
         viewport = new FitViewport(SinCodigosGame.ANCHO_MUNDO, SinCodigosGame.ALTO_MUNDO, camara);
-        mapa = new Mapa(RUTA_MAPA, juego.getBatch());
-        mundo = new Mundo(mapa);
+        irA(BARRIO);
         vistaMundo = new VistaMundo();
         hud = new Hud(juego.getBatch(), juego.getFuente());
         entrada = new EntradaJugador();
+    }
+
+    // Pasa a otro mapa (barrio o interior), conservando al jugador.
+    private void irA(String lugar) {
+
+        if (!mundos.containsKey(lugar)) {
+            String ruta = BARRIO.equals(lugar) ? RUTA_BARRIO : "mapas/" + lugar + ".tmx";
+            Mapa nuevo = new Mapa(ruta, juego.getBatch());
+            mapas.put(lugar, nuevo);
+            mundos.put(lugar, new Mundo(nuevo, partida));
+        }
+        mapa = mapas.get(lugar);
+        mundo = mundos.get(lugar);
+        mundo.entrar();
     }
 
     @Override
@@ -99,6 +126,15 @@ public class PantallaJuego extends ScreenAdapter {
         if (entrada.consumirBajarVolumen()) {
             audio.bajarVolumen();
         }
+        // Muerto solo se puede revivir o volver al menú.
+        if (estado == EstadoJuego.MUERTO) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+                revivir();
+            } else if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                cambiarPantalla(new PantallaMenu(juego));
+            }
+            return;
+        }
         if (entrada.consumirPausa()) {
             alternarPausa();
         }
@@ -109,6 +145,15 @@ public class PantallaJuego extends ScreenAdapter {
                 mundo.soltarArma();
             }
         }
+    }
+
+    // Se revive en el refugio, que es la base y no tiene enemigos.
+    private void revivir() {
+        mundo.revivirJugador();
+        irA(REFUGIO);
+        estado = EstadoJuego.JUGANDO;
+        hud.ocultarMuerte();
+        audio.reproducirMusica();
     }
 
     private void alternarPausa() {
@@ -127,6 +172,7 @@ public class PantallaJuego extends ScreenAdapter {
     private void actualizar(float delta) {
 
         tiempoAnimacion += delta;
+        hud.pasarTiempo(delta);
 
         int casilla = entrada.consumirCasilla();
         if (casilla >= 0) {
@@ -142,6 +188,11 @@ public class PantallaJuego extends ScreenAdapter {
 
         reproducirSonidosDeEventos();
         comprobarFinDePartida();
+
+        String destino = mundo.consumirDestino();
+        if (!cerrada && destino != null) {
+            irA(destino);
+        }
     }
 
     // El mundo avisa qué pasó y acá se decide qué sonido corresponde a cada cosa.
@@ -161,6 +212,10 @@ public class PantallaJuego extends ScreenAdapter {
                 case DISPARO:
                     audio.reproducirDisparo();
                     break;
+                case MISION_COMPLETADA:
+                    audio.reproducirVictoria();
+                    hud.mostrarMisionCompletada();
+                    break;
                 case DANIO_RECIBIDO:
                     audio.reproducirDanio();
                     break;
@@ -174,17 +229,12 @@ public class PantallaJuego extends ScreenAdapter {
 
     private void comprobarFinDePartida() {
 
-        EstadoPartida estadoPartida = mundo.getEstadoPartida();
-        if (estadoPartida == EstadoPartida.EN_CURSO) {
-            return;
+        if (mundo.getEstadoPartida() == EstadoPartida.DERROTA) {
+            estado = EstadoJuego.MUERTO;
+            audio.detenerMusica();
+            audio.reproducirDerrota();
+            hud.mostrarMuerte();
         }
-
-        boolean victoria = estadoPartida == EstadoPartida.VICTORIA;
-        cambiarPantalla(new PantallaFin(
-            juego,
-            victoria,
-            mundo.getJugador().getItemsRecogidos(),
-            mundo.getItemsTotales()));
     }
 
     // La cámara sigue al jugador, pero sin salirse de los bordes del mapa.
@@ -195,7 +245,7 @@ public class PantallaJuego extends ScreenAdapter {
 
         camara.position.x = MathUtils.clamp(mundo.getJugador().getCentroX(), mitadAncho,
             mapa.getAnchoEnPixeles() - mitadAncho);
-        camara.position.y = MathUtils.clamp(mundo.getJugador().getCentroY(), mitadAlto,
+        camara.position.y = MathUtils.clamp(mundo.getJugador().getCentroY(), mitadAlto - MARGEN_HUD,
             mapa.getAltoEnPixeles() - mitadAlto);
         camara.update();
     }
@@ -235,7 +285,9 @@ public class PantallaJuego extends ScreenAdapter {
 
     @Override
     public void dispose() {
-        mapa.dispose();
+        for (Mapa cargado : mapas.values()) {
+            cargado.dispose();
+        }
         vistaMundo.dispose();
         hud.dispose();
     }
