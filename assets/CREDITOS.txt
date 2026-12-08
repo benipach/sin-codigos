@@ -1,0 +1,170 @@
+﻿SIN CÓDIGOS
+Créditos y licencias de los recursos
+
+Texto listo para los créditos del juego
+
+Personajes adaptados de «Top Down Runner», de tokka. Recolor, vestuario, retoque de poses y animaciones para Sin Códigos. CC BY 3.0.
+https://opengameart.org/content/top-down-runner
+https://creativecommons.org/licenses/by/3.0/
+
+Terrenos y sonidos adaptados de «Top-Down City», de Gabriel Perez (Gperez88) / PixelRoot32. CC0 1.0.
+https://docs.pixelroot32.org/examples/games/top_down_city/#license
+Vehículos adaptados de «Car», de Amir027. CC0 1.0.
+https://opengameart.org/content/car
+Música «Lofi Hip Hop Loop», de omfgdude (Taylor Harris en los metadatos del OGG). CC0 1.0.
+https://opengameart.org/content/lofi-hip-hop-loop
+Arte complementario creado para Sin Códigos con OpenAI Codex. CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Condiciones de uso y fuentes
+
+Los recursos admiten uso gratuito en el proyecto escolar y su distribución con el juego. CC BY 3.0 requiere conservar el crédito, el enlace de licencia y la identificación de las adaptaciones. Los recursos ofrecidos bajo CC0 1.0 admiten copia, modificación y redistribución.
+
+A   Top Down Runner
+    Autor         tokka
+    Ficha         https://opengameart.org/content/top-down-runner
+    Original      https://opengameart.org/sites/default/files/bkspr01.png
+    Licencia      Creative Commons Atribución 3.0 Unported · https://creativecommons.org/licenses/by/3.0/
+    Cambios       Reducción a escala de juego, nueva paleta, ropa y peinados, retoque del paso y de la silueta, ataque a puño, orientación en cuatro direcciones y montaje de planchas. Las planchas adaptadas también se ofrecen bajo CC BY 3.0.
+
+B   Top-Down City
+    Autor         Gabriel Perez (Gperez88) / PixelRoot32
+    Ficha         https://docs.pixelroot32.org/examples/games/top_down_city/#license
+    Fuente        https://github.com/PixelRoot32-Game-Engine/PixelRoot32-Demo-Projects/tree/8dd93ff6ab3fe43e25e847317421bbfabbb0075c/games/top_down_city
+    Licencia      CC0 1.0 Universal para el arte y el audio · https://creativecommons.org/publicdomain/zero/1.0/
+    Cambios       Se adaptaron patrones de asfalto, señalización, adoquines y baldosas a 32 px y a la paleta del juego. Los atlas incluyen piezas nuevas del grupo E.
+    Sonidos       Renderización a WAV de las definiciones de CitySfx.h, con envolventes y niveles ajustados. recoger_item usa kWeaponPickup, abrir_puerta usa kDoorway, golpe usa kRoadkill, recibir_dano usa kPlayerHit, victoria usa kMissionDelivered y derrota usa kMissionFailed.
+    Referencia    https://github.com/PixelRoot32-Game-Engine/PixelRoot32-Demo-Projects/tree/8dd93ff6ab3fe43e25e847317421bbfabbb0075c/games/top_down_city/src/audio
+
+C   Car
+    Autor         Amir027
+    Ficha         https://opengameart.org/content/car
+    Original      https://opengameart.org/sites/default/files/text3062.png
+    Licencia      CC0 1.0 Universal · https://creativecommons.org/publicdomain/zero/1.0/
+    Cambios       Giro y adaptación de la carrocería a la escala del barrio. Nuevos colores, cristales, luces y detalles. Se usó como base para la patrulla y la cabina del camión.
+
+D   Lofi Hip Hop Loop
+    Autor         omfgdude
+    Ficha         https://opengameart.org/content/lofi-hip-hop-loop
+    Original      https://opengameart.org/sites/default/files/LofiLoop_2.ogg
+    Licencia      CC0 1.0 Universal · https://creativecommons.org/publicdomain/zero/1.0/
+    Entrega       Archivo original de música, renombrado como barrio_loop.ogg.
+
+E   Sin Códigos · complemento de pixel art
+    Creación      Piezas originales preparadas con OpenAI Codex para este pedido.
+    Fuente        Esta carpeta de entrega. La vista del conjunto está en ./VISTA_PREVIA.png y el índice de tiles en ./GUIA.txt. Estas piezas se distribuyen localmente.
+    Licencia      CC0 1.0 Universal para los aportes originales, en la medida en que existan derechos aplicables · https://creativecommons.org/publicdomain/zero/1.0/
+    Contenido     Muebles, puertas, techos, edificios, decoración, ítems, HUD, impacto, sombra y piezas modulares adicionales. La lámina de muestra reúne arte propio y adaptado y conserva los créditos A, B y C.
+
+Índice por archivo
+La clave de la izquierda remite a las fichas anteriores, con autor, fuente, licencia y cambios.
+
+A + B + C + E    VISTA_PREVIA.png
+B                audio/efectos/abrir_puerta.wav
+B                audio/efectos/derrota.wav
+B                audio/efectos/golpe.wav
+B                audio/efectos/recibir_dano.wav
+B                audio/efectos/recoger_item.wav
+B                audio/efectos/victoria.wav
+D                audio/musica/barrio_loop.ogg
+E                efectos/impacto.png
+E                efectos/sombra.png
+A                enemigos/jefa_final_ataque.png
+A                enemigos/jefa_final_caminar.png
+A                enemigos/jefa_final_espera.png
+A                enemigos/pandillero_ataque.png
+A                enemigos/pandillero_caminar.png
+A                enemigos/pandillero_espera.png
+A                enemigos/policia_ataque.png
+A                enemigos/policia_caminar.png
+A                enemigos/policia_espera.png
+A                enemigos/rival_principal_ataque.png
+A                enemigos/rival_principal_caminar.png
+A                enemigos/rival_principal_espera.png
+E                objetos/billetes.png
+E                objetos/botiquin.png
+E                objetos/decoracion/arbol.png
+E                objetos/decoracion/banco.png
+E                objetos/decoracion/cajon.png
+E                objetos/decoracion/cartel_barrio.png
+E                objetos/decoracion/cartel_hospital.png
+E                objetos/decoracion/contenedor.png
+E                objetos/decoracion/farola.png
+E                objetos/decoracion/grafiti.png
+E                objetos/decoracion/tacho.png
+E                objetos/moneda.png
+E                objetos/puerta_abierta.png
+E                objetos/puerta_cerrada.png
+A                personajes/aliados/enfermera_ataque.png
+A                personajes/aliados/enfermera_caminar.png
+A                personajes/aliados/enfermera_espera.png
+A                personajes/aliados/mecanica_ataque.png
+A                personajes/aliados/mecanica_caminar.png
+A                personajes/aliados/mecanica_espera.png
+A                personajes/aliados/mensajero_ataque.png
+A                personajes/aliados/mensajero_caminar.png
+A                personajes/aliados/mensajero_espera.png
+A                personajes/jugador_azul_ataque.png
+A                personajes/jugador_azul_caminar.png
+A                personajes/jugador_azul_espera.png
+A                personajes/jugador_turquesa_ataque.png
+A                personajes/jugador_turquesa_caminar.png
+A                personajes/jugador_turquesa_espera.png
+A                personajes/jugadora_ambar_ataque.png
+A                personajes/jugadora_ambar_caminar.png
+A                personajes/jugadora_ambar_espera.png
+E                tiles/edificios/hospital.png
+E                tiles/edificios/taller.png
+B + E            tiles/exterior.png
+B + E            tiles/interior.png
+E                ui/boton.png
+E                ui/boton_seleccionado.png
+E                ui/corazon_lleno.png
+E                ui/corazon_vacio.png
+E                ui/moneda.png
+E                ui/silencio.png
+E                ui/sonido.png
+C                vehiculos/auto_ambar.png
+C                vehiculos/auto_bordo.png
+C                vehiculos/auto_turquesa.png
+C                vehiculos/camion.png
+C                vehiculos/patrulla.png
+
+Autos azul, blanco, verde, violeta, grafito y naranja: variantes de paleta del auto del proyecto, adaptado de Car, de Amir027. CC0 1.0. https://opengameart.org/content/car
+
+
+----------
+
+SIN CÓDIGOS · BARRIO LIBRE
+
+Mapa y plano de territorios compuestos con OpenAI Codex a partir de los módulos del proyecto. Créditos de los recursos utilizados, según la documentación del pack original.
+
+barrio_modulos.png
+Módulos de techos, negocios, cancha, tribunas, fuente, trenes de carga, señalización de facciones y otros detalles creados con OpenAI Codex para el barrio. Incluye variantes y composiciones de las texturas de exterior.png y vehículos del pack. Se ofrecen bajo CC0 1.0 en la medida en que existan derechos aplicables.
+
+Arte de los escenarios
+
+exterior.png
+«Top-Down City», de Gabriel Perez (Gperez88) / PixelRoot32. Patrones adaptados para Sin Códigos, con piezas adicionales creadas con OpenAI Codex. Arte bajo CC0 1.0.
+https://docs.pixelroot32.org/examples/games/top_down_city/#license
+
+extras.png
+Plancha de elementos del pack Sin Códigos reunidos en el ZIP de diseño. Los edificios y objetos urbanos se crearon para el juego con OpenAI Codex. Los autos y la patrulla se adaptaron de «Car», de Amir027. Estos gráficos del pack se ofrecen bajo CC0 1.0.
+https://opengameart.org/content/car
+
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+
+Interiores rediseñados y mobiliario adicional creados para Sin Códigos con OpenAI Codex. CC0 1.0 en la medida en que existan derechos aplicables.
+
+Taller mecánico: composición y piezas adicionales creadas para Sin Códigos con OpenAI Codex (CC0 1.0 en la medida en que existan derechos aplicables). Auto turquesa del pack del proyecto, adaptado de «Car», de Amir027 (CC0 1.0): https://opengameart.org/content/car
+
+
+Armas, bala, disparo y Gaston
+
+Gastón (espera, caminata y ataque). Adaptación de Top Down Runner de tokka con nuevo rostro y vestuario para Sin Códigos. CC BY 3.0. https://opengameart.org/content/top-down-runner | https://creativecommons.org/licenses/by/3.0/
+
+Armas, bala y efecto de disparo. Pixel art y síntesis de audio originales para Sin Códigos con OpenAI Codex. CC0 1.0. https://creativecommons.org/publicdomain/zero/1.0/
+
+Barras e iconos de reputacion: pixel art propio de Sin Codigos, generado con Claude (Anthropic).
