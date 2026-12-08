@@ -48,6 +48,8 @@ el modo en red local queda para las proximas etapas.
   recoge monedas al pisarlas y recibe dano de los enemigos.
 - **Enemigos**: IA con estados `IDLE`, `CHASE` y `ATTACK` basada en la distancia al jugador.
 - **Combate**: ataque cuerpo a cuerpo con enfriamiento.
+- **Armas**: cuchillo, machete y armas de fuego (calibre 22, 9 mm y revolver), con una barra de 3 casillas. Sin arma elegida se
+  pega con el puno.
 - **HUD**: `Stage` con viewport propio (vida, monedas, volumen e indicaciones).
 - **Audio**: musica de fondo y efectos (`Music` y `Sound`), con volumen y silencio.
 
@@ -57,7 +59,9 @@ el modo en red local queda para las proximas etapas.
 | --- | --- |
 | W A S D o flechas | Moverse |
 | Espacio | Atacar |
-| E | Interactuar (abrir la puerta) |
+| 1 / 2 / 3 | Elegir arma (repetir la tecla vuelve al puno) |
+| E | Interactuar (abrir la puerta o cambiar de arma) |
+| Q | Soltar el arma elegida |
 | ESC | Pausa / reanudar |
 | Q (en pausa) | Volver al menu |
 | M | Silenciar |
@@ -67,8 +71,20 @@ Objetivo: juntar todas las monedas sin quedarse sin vida.
 
 ### Recursos
 
-Los sprites, el tileset y los sonidos actuales son provisorios (generados para el prototipo).
-Se reemplazaran por los definitivos manteniendo los mismos nombres de archivo en `assets/`.
+El detalle completo de autores y licencias esta en [assets/CREDITOS.txt](assets/CREDITOS.txt).
+
+- Personajes adaptados de [Top Down Runner](https://opengameart.org/content/top-down-runner),
+  de tokka, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se cambiaron colores,
+  vestuario, poses y animaciones.
+- Terrenos y sonidos adaptados de
+  [Top-Down City](https://docs.pixelroot32.org/examples/games/top_down_city/#license), de Gabriel
+  Perez (Gperez88) / PixelRoot32, CC0 1.0.
+- Vehiculos adaptados de [Car](https://opengameart.org/content/car), de Amir027, CC0 1.0.
+- Musica [Lofi Hip Hop Loop](https://opengameart.org/content/lofi-hip-hop-loop), de omfgdude, CC0 1.0.
+- Arte complementario (mapas, edificios, muebles, objetos e interfaz) creado con OpenAI Codex, CC0 1.0.
+
+Los interiores (`refugio`, `escondite`, `taller` y `final` en `assets/mapas/`) ya estan
+preparados, pero el juego todavia no los carga.
 
 ## Compilar y ejecutar
 
