@@ -124,10 +124,10 @@ public class PantallaMenu extends ScreenAdapter {
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.UP) || Gdx.input.isKeyJustPressed(Input.Keys.W)) {
-            elegida = (elegida + OPCIONES.length - 1) % OPCIONES.length;
+            elegida = Math.max(0, elegida - 1);
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN) || Gdx.input.isKeyJustPressed(Input.Keys.S)) {
-            elegida = (elegida + 1) % OPCIONES.length;
+            elegida = Math.min(OPCIONES.length - 1, elegida + 1);
         }
 
         if (escape) {
