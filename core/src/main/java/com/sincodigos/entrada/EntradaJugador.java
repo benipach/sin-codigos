@@ -3,9 +3,9 @@ package com.sincodigos.entrada;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 
-// Procesa el teclado de la partida. Las teclas de movimiento quedan "apretadas" mientras se
-// mantienen; las acciones (atacar, interactuar, pausa...) quedan pendientes hasta que la pantalla
-// las consume con los métodos consumirXxx(), así cada pulsación se usa una sola vez.
+// lee el teclado de la partida. el movimiento queda apretado mientras se mantiene la tecla
+// las acciones (atacar, E, pausa) quedan pendientes hasta que la pantalla las consume
+// con los consumirXxx(), así cada pulsación cuenta una sola vez
 public class EntradaJugador extends InputAdapter {
     private boolean arriba;
     private boolean abajo;
@@ -19,7 +19,7 @@ public class EntradaJugador extends InputAdapter {
     private boolean silencioPendiente;
     private boolean subirVolumenPendiente;
     private boolean bajarVolumenPendiente;
-    // Casilla de la hotbar que se pidió (0, 1 o 2), o -1 si no se apretó ninguna.
+    // casilla de la hotbar que se pidió (0, 1 o 2), -1 si ninguna
     private int casillaPendiente = -1;
 
     @Override
@@ -105,12 +105,12 @@ public class EntradaJugador extends InputAdapter {
         }
     }
 
-    // -1 izquierda, 0 quieto, 1 derecha.
+    // -1 izq, 0 quieto, 1 der
     public float getDireccionX() {
         return (derecha ? 1f : 0f) - (izquierda ? 1f : 0f);
     }
 
-    // -1 abajo, 0 quieto, 1 arriba (en LibGDX el eje Y crece hacia arriba).
+    // -1 abajo, 0 quieto, 1 arriba (en LibGDX la Y crece para arriba)
     public float getDireccionY() {
         return (arriba ? 1f : 0f) - (abajo ? 1f : 0f);
     }
@@ -139,7 +139,7 @@ public class EntradaJugador extends InputAdapter {
         return valor;
     }
 
-    // La Q hace dos cosas según el momento: soltar el arma jugando, o salir al menú en pausa.
+    // la Q suelta el arma jugando, y en pausa sale al menú
     public boolean consumirTeclaQ() {
         boolean valor = teclaQPendiente;
         teclaQPendiente = false;

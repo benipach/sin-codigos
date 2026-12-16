@@ -2,7 +2,7 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.Rectangle;
 
-// Lugar donde se aprieta E para pasar a otro mapa (entrar al refugio o salir).
+// lugar donde apretás E para pasar a otro mapa (entrar al refugio o salir)
 public class Acceso implements Interactuable {
     private final Rectangle area;
     private final String destino;

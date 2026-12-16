@@ -25,9 +25,9 @@ import com.sincodigos.modelo.NivelReputacion;
 import com.sincodigos.modelo.Pesos;
 import com.sincodigos.modelo.Reputacion;
 
-// Interfaz fija sobre la pantalla (vida, ítems, volumen, mensajes y menú de pausa).
-// Usa un Stage con su propio Viewport, separado de la cámara del mundo, por eso no se
-// mueve cuando la cámara sigue al jugador.
+// la interfaz fija (vida, ítems, volumen, mensajes y pausa)
+// tiene su propio Stage y Viewport, separado de la cámara del mundo, por eso
+// no se mueve cuando la cámara sigue al jugador
 public class Hud {
     private static final float ANCHO_BARRA_VIDA = 200f;
     private static final float ALTO_BARRA_VIDA = 14f;
@@ -35,7 +35,7 @@ public class Hud {
     private static final float SEPARACION_CASILLAS = 6f;
     private static final float CASILLAS_Y = 16f;
     private static final float DURACION_CARTEL_MISION = 4f;
-    // Medidas de barra_reputacion.png: 148x14, con un borde de 2 px.
+    // medidas de barra_reputacion.png (148x14, borde de 2 px)
     private static final float ANCHO_BARRA_REPUTACION = 148f;
     private static final float BORDE_BARRA = 2f;
     private static final float REPUTACION_X = 482f;
@@ -73,7 +73,7 @@ public class Hud {
 
         escenario = new Stage(new FitViewport(SinCodigosGame.ANCHO_MUNDO, SinCodigosGame.ALTO_MUNDO), batch);
 
-        // Textura de 1x1 pixel blanco: se estira y se tiñe para dibujar barras y fondos sin usar imágenes.
+        // pixel blanco de 1x1, lo estiro y lo tiño para hacer barras sin usar imágenes
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
         pixmap.fill();
@@ -95,11 +95,11 @@ public class Hud {
         etiquetaPausa.setText(TEXTO_PAUSA);
         mostrarPausa(false);
 
-        // El orden en que se agregan define qué queda arriba de qué.
+        // el orden en que se agregan define qué queda arriba
         escenario.addActor(fondoBarra);
         escenario.addActor(barraVida);
         escenario.addActor(etiquetaVida);
-        // El dibujo del billete reemplaza a la palabra "Plata".
+        // el billete reemplaza a la palabra "Plata"
         Image iconoPlata = new Image(texturaBillete);
         iconoPlata.setPosition(10f, 402f);
         escenario.addActor(iconoPlata);
@@ -107,7 +107,7 @@ public class Hud {
         escenario.addActor(etiquetaVolumen);
         escenario.addActor(etiquetaIndicacion);
 
-        // Marco amarillo que va detrás de la casilla elegida.
+        // marco amarillo detrás de la casilla elegida
         marcoElegido = crearRectangulo(Color.YELLOW, 0f, CASILLAS_Y - 3f,
             TAMANIO_CASILLA + 6f, TAMANIO_CASILLA + 6f);
         escenario.addActor(marcoElegido);
@@ -115,7 +115,7 @@ public class Hud {
         etiquetaMision = crearEtiqueta(estilo, 10f, 380f, 300f, Align.left);
         escenario.addActor(etiquetaMision);
 
-        // Reputación con cada banda, arriba a la derecha.
+        // reputación con cada banda, arriba a la derecha
         etiquetaRojos = crearEtiqueta(estilo, REPUTACION_X, 428f, ANCHO_BARRA_REPUTACION, Align.right);
         etiquetaAmarillos = crearEtiqueta(estilo, REPUTACION_X, 390f, ANCHO_BARRA_REPUTACION, Align.right);
         escenario.addActor(etiquetaRojos);
@@ -123,8 +123,8 @@ public class Hud {
         barraRojos = crearBarraReputacion(texturaIconoRojos, 414f);
         barraAmarillos = crearBarraReputacion(texturaIconoAmarillos, 376f);
 
-        // Carteles: son imágenes centradas que ocupan solo una parte de la pantalla.
-        // El de misión va arriba del jugador porque se sigue jugando mientras se ve.
+        // carteles: imágenes centradas que no ocupan toda la pantalla
+        // el de misión va arriba porque se sigue jugando mientras se ve
         cartelMision = crearCartel(texturaCartelMision, 268f);
         cartelMuerto = crearCartel(texturaCartelMuerto,
             (SinCodigosGame.ALTO_MUNDO - texturaCartelMuerto.getHeight()) / 2f);
@@ -139,7 +139,7 @@ public class Hud {
         return textura;
     }
 
-    // Crea un cartel oculto, centrado a lo ancho.
+    // cartel oculto, centrado a lo ancho
     private Image crearCartel(Texture textura, float y) {
         Image cartel = new Image(textura);
         cartel.setPosition((SinCodigosGame.ANCHO_MUNDO - textura.getWidth()) / 2f, y);
@@ -148,7 +148,7 @@ public class Hud {
         return cartel;
     }
 
-    // Arma una barra: ícono, fondo con los tres tercios y relleno. Devuelve el relleno.
+    // arma una barra (ícono, fondo con los tres tercios y relleno), devuelve el relleno
     private Image crearBarraReputacion(Texture icono, float y) {
 
         Image imagenIcono = new Image(icono);
@@ -165,11 +165,11 @@ public class Hud {
         return relleno;
     }
 
-    // El largo del relleno sale del número y el color sale del nivel.
+    // el largo sale del número y el color del nivel
     private void mostrarReputacion(Image relleno, Label etiqueta, String banda, Reputacion reputacion) {
 
         float anchoInterior = ANCHO_BARRA_REPUTACION - 2f * BORDE_BARRA;
-        // El +1 hace que el 0 ocupe un pedacito en vez de nada.
+        // el +1 es para que el 0 se vea un poquito
         relleno.setWidth(anchoInterior * (reputacion.getValor() + 1) / (Reputacion.MAXIMA + 1));
         relleno.setColor(colorDe(reputacion.getNivel()));
         etiqueta.setText(banda + ": " + reputacion.getNivel().getNombre());
@@ -186,7 +186,7 @@ public class Hud {
         }
     }
 
-    // Tres casillas centradas abajo, cada una con su número y el lugar para el ícono del arma.
+    // tres casillas abajo al centro, con su número y el lugar del ícono del arma
     private void crearHotbar(Label.LabelStyle estilo) {
 
         for (Arma arma : Arma.values()) {
@@ -233,7 +233,7 @@ public class Hud {
         return etiqueta;
     }
 
-    // Actualiza los textos y la barra con el estado actual del mundo.
+    // actualiza textos y barra con lo que pasa en el mundo
     public void actualizar(Mundo mundo, String textoVolumen) {
 
         Jugador jugador = mundo.getJugador();
@@ -276,7 +276,7 @@ public class Hud {
         etiquetaIndicacion.setVisible(true);
     }
 
-    // Cuenta el tiempo del cartel. Como solo se llama mientras se juega, en pausa no corre.
+    // cuenta el tiempo del cartel, solo se llama jugando así que en pausa no corre
     public void pasarTiempo(float delta) {
         tiempoCartelMision = Math.max(0f, tiempoCartelMision - delta);
         if (tiempoCartelMision == 0f) {
@@ -292,8 +292,8 @@ public class Hud {
     public void dibujar() {
         escenario.getViewport().apply();
         escenario.draw();
-        // El batch es compartido con el mundo y queda con el color del último rectángulo
-        // dibujado (la barra roja). Se vuelve a blanco para no teñir el mapa.
+        // el batch es compartido con el mundo y queda con el color del último rectángulo
+        // (la barra roja), se vuelve a blanco para no teñir el mapa
         escenario.getBatch().setColor(Color.WHITE);
     }
 

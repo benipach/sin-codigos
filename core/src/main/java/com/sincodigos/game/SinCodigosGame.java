@@ -6,8 +6,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.sincodigos.audio.GestorAudio;
 import com.sincodigos.pantallas.PantallaMenu;
 
-// Clase principal del juego: crea los recursos compartidos (batch, fuente y audio) y maneja
-// el cambio entre pantallas. No dibuja nada por sí misma, de eso se encarga cada Screen.
+// clase principal: crea lo compartido (batch, fuente, audio) y cambia de pantalla
+// no dibuja nada, de eso se encarga cada Screen
 public class SinCodigosGame extends Game {
     public static final float ANCHO_MUNDO = 640f;
     public static final float ALTO_MUNDO = 480f;

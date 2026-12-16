@@ -1,7 +1,7 @@
 package com.sincodigos.modelo;
 
-// Estados de la máquina de estados del enemigo.
-// IDLE: pasea. CHASE: persigue al jugador. ATTACK: está al alcance y lo golpea.
+// estados del enemigo
+// IDLE pasea, CHASE persigue al jugador, ATTACK lo golpea porque está cerca
 public enum EstadoIA {
     IDLE,
     CHASE,

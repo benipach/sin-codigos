@@ -1,8 +1,8 @@
 package com.sincodigos.modelo;
 
-// La misión 1, "Plata para la base": juntar plata. Se recibe en el refugio; hasta entonces
-// se está en modo libre, y al cumplirla se vuelve a él. Solo cuenta la plata juntada
-// después de aceptarla.
+// misión 1, "Plata para la base": juntar plata. se pide en el refugio
+// hasta entonces es modo libre, y al cumplirla se vuelve a él
+// solo cuenta la plata juntada después de aceptarla
 public class Mision {
     public static final int PLATA_OBJETIVO = 160000;
 
@@ -10,14 +10,14 @@ public class Mision {
     private boolean completada;
     private int juntado;
 
-    // Una misión ya completada no se puede volver a aceptar.
+    // una misión completada no se vuelve a aceptar
     public void activar() {
         if (!completada) {
             activa = true;
         }
     }
 
-    // Si se muere en medio de la misión, se pierde lo juntado y hay que volver a pedirla.
+    // si te morís en el medio se pierde lo juntado y hay que pedirla de nuevo
     public void cancelar() {
         activa = false;
         juntado = 0;
@@ -42,12 +42,12 @@ public class Mision {
         return activa;
     }
 
-    // Está en curso y ya se llegó al objetivo.
+    // está en curso y ya llegó al objetivo
     public boolean estaCumplida() {
         return activa && juntado >= PLATA_OBJETIVO;
     }
 
-    // Lo que muestra el HUD.
+    // lo que muestra el hud
     public String getTexto() {
         if (!activa) {
             return "Modo libre";

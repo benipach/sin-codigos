@@ -2,7 +2,7 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.Rectangle;
 
-// Plata que deja un enemigo al morir. Se junta al pisarla.
+// la plata que deja un enemigo al morir, se junta pisándola
 public class Billete {
     private final Rectangle limites;
     private final int plata;

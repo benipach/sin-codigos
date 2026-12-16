@@ -2,7 +2,7 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.Rectangle;
 
-// Un arma tirada en el mapa. El jugador la agarra al pisarla, si le queda lugar.
+// arma tirada en el mapa, se agarra al pisarla si hay lugar
 public class ArmaEnElPiso {
     private Arma arma;
     private final Rectangle limites;
@@ -18,7 +18,7 @@ public class ArmaEnElPiso {
         return arma;
     }
 
-    // Se usa al cambiar armas: en el piso queda la que el jugador soltó.
+    // para cuando cambiás de arma, en el piso queda la que soltaste
     public void setArma(Arma arma) {
         this.arma = arma;
     }

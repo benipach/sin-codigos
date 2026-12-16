@@ -2,8 +2,8 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.Rectangle;
 
-// Puerta que bloquea el paso hasta que el jugador la abre con E. Es lo que hace que el mapa
-// influya en las reglas: sin abrirla no se puede llegar a los ítems del otro lado.
+// puerta que bloquea el paso hasta que la abrís con E. así el mapa influye
+// en las reglas, sin abrirla no llegás a los ítems del otro lado
 public class Puerta implements Interactuable {
     private static final float MARGEN_INTERACCION = 24f;
 
@@ -14,7 +14,7 @@ public class Puerta implements Interactuable {
         this.limites = limites;
     }
 
-    // Una puerta cerrada es sólida; abierta, se puede atravesar.
+    // cerrada es sólida, abierta se atraviesa
     public boolean bloqueaElPaso() {
         return !abierta;
     }

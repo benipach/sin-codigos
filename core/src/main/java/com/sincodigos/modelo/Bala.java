@@ -2,8 +2,8 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.Rectangle;
 
-// Una bala disparada por el jugador. Avanza en línea recta hasta chocar con una pared o con un
-// enemigo. El borde del mapa cuenta como pared, así que siempre termina en algún lado.
+// bala del jugador, va derecho hasta chocar con una pared o un enemigo
+// el borde del mapa cuenta como pared así que siempre termina en algún lado
 public class Bala {
     public static final float TAMANIO = 6f;
     private static final float VELOCIDAD = 450f;

@@ -1,7 +1,7 @@
 package com.sincodigos.modelo;
 
-// La reputación con una banda: un número de 0 a MAXIMA del que sale el nivel.
-// El 0 es lo peor, pero la barra igual muestra un pedacito para que no se vea vacía.
+// reputación con una banda, un número de 0 a MAXIMA del que sale el nivel
+// el 0 es lo peor pero la barra igual muestra un pedacito para que no quede vacía
 public class Reputacion {
     public static final int MAXIMA = 8;           // de 0 a 8: tres puntos por nivel
     private static final int TOPE_AMENAZA = 2;    // de 0 a 2: amenaza

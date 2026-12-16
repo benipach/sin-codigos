@@ -13,13 +13,13 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.sincodigos.game.SinCodigosGame;
 
-// Menú principal con tres botones (jugar, controles y salir). Se elige con las flechas o W/S
-// y se acepta con ENTER. "Controles" muestra un panel con las teclas del juego.
+// menú principal con tres botones (jugar, controles y salir). se elige con las flechas o W/S
+// y se acepta con ENTER. "Controles" muestra un panel con las teclas
 public class PantallaMenu extends ScreenAdapter {
     private static final String[] OPCIONES = {"JUGAR", "CONTROLES", "SALIR"};
     private static final int OPCION_JUGAR = 0;
     private static final int OPCION_CONTROLES = 1;
-    // Los botones miden 80x24 y se dibujan al triple.
+    // los botones miden 80x24 y se dibujan al triple
     private static final float ANCHO_BOTON = 240f;
     private static final float ALTO_BOTON = 72f;
     private static final float PRIMER_BOTON_Y = 240f;
@@ -41,7 +41,7 @@ public class PantallaMenu extends ScreenAdapter {
     private final Texture titulo = cargarTextura("sprites/titulo.png");
     private final Texture boton = cargarTextura("ui/boton.png");
     private final Texture botonElegido = cargarTextura("ui/boton_seleccionado.png");
-    // NinePatch agranda el botón sin deformar los bordes: así sirve también de panel.
+    // NinePatch agranda el botón sin deformar los bordes, así sirve también de panel
     private final NinePatch panel = new NinePatch(boton, 6, 6, 6, 6);
 
     private int elegida = OPCION_JUGAR;
@@ -62,7 +62,7 @@ public class PantallaMenu extends ScreenAdapter {
     @Override
     public void render(float delta) {
 
-        // Si se pasó a la partida, esta pantalla ya liberó sus imágenes y no se dibuja más.
+        // si se pasó a la partida ya se liberaron las imágenes, no se dibuja más
         if (procesarEntrada()) {
             return;
         }
@@ -110,7 +110,7 @@ public class PantallaMenu extends ScreenAdapter {
         dibujarTextoCentrado(batch, "ENTER o ESC para volver", 34f);
     }
 
-    // Devuelve true si se cambió de pantalla.
+    // true si se cambió de pantalla
     private boolean procesarEntrada() {
 
         boolean enter = Gdx.input.isKeyJustPressed(Input.Keys.ENTER);
@@ -154,7 +154,7 @@ public class PantallaMenu extends ScreenAdapter {
         viewport.update(ancho, alto, true);
     }
 
-    // El menú se crea de nuevo cada vez, así que al salir se liberan sus imágenes.
+    // el menú se crea de nuevo cada vez, por eso al salir se liberan sus imágenes
     @Override
     public void hide() {
         titulo.dispose();

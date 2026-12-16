@@ -1,9 +1,9 @@
 package com.sincodigos.modelo;
 
-// Las armas del juego. PUNIO es la que se usa cuando no hay ninguna casilla elegida.
-// Cada una cambia cuánto daño hace, cada cuánto se puede atacar y si dispara.
+// las armas. PUNIO es la que se usa si no hay casilla elegida
+// cada una cambia el daño, cada cuánto se ataca y si dispara
 public enum Arma {
-    //          nombre     daño, alcance, segundos entre ataques, ¿dispara?
+    //          nombre     daño, alcance, segundos entre ataques, dispara?
     PUNIO(      "Puño",    1,    44f,     0.4f,                  false),
     CUCHILLO(   "Cuchillo", 2,   44f,     0.3f,                  false),
     MACHETE(    "Machete", 3,    52f,     0.7f,                  false),
@@ -33,7 +33,7 @@ public enum Arma {
         return danio;
     }
 
-    // Distancia a la que pegan las armas de mano. Las pistolas no la usan: dañan solo si la bala toca.
+    // distancia a la que pegan las de mano. las pistolas no la usan, dañan si la bala toca
     public float getAlcance() {
         return alcance;
     }

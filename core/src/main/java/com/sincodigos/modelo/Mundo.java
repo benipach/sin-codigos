@@ -7,9 +7,9 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.math.Rectangle;
 import com.sincodigos.mapa.Mapa;
 
-// Un lugar del juego (el barrio o un interior): tiene sus enemigos, lo que está tirado y sus
-// puertas, y aplica las reglas (colisiones, daño, recompensas, interacción, victoria y derrota).
-// No dibuja ni reproduce sonidos: avisa lo que pasa mediante EventoMundo.
+// un lugar del juego (el barrio o un interior) con sus enemigos, lo que está tirado y sus puertas
+// aplica las reglas (colisiones, daño, recompensas, interacción, victoria y derrota)
+// no dibuja ni suena nada, avisa lo que pasa con EventoMundo
 public class Mundo {
     private static final String CAPA_INICIO = "inicio";
     private static final String CAPA_ENEMIGOS = "enemigos";
@@ -40,7 +40,7 @@ public class Mundo {
     private EstadoPartida estadoPartida = EstadoPartida.EN_CURSO;
     private Interactuable interactuableCercano;
     private String destinoPendiente;
-    // Dónde estaba el jugador la última vez que estuvo en este mapa.
+    // dónde estaba el jugador la última vez que estuvo en este mapa
     private float posicionJugadorX;
     private float posicionJugadorY;
 
@@ -50,7 +50,7 @@ public class Mundo {
         this.partida = partida;
         this.jugador = partida.getJugador();
 
-        // Las posiciones iniciales vienen de las capas de objetos del mapa de Tiled.
+        // las posiciones iniciales salen de las capas de objetos de Tiled
         Rectangle inicio = mapa.getRectangulos(CAPA_INICIO).get(0);
         posicionJugadorX = inicio.x + MARGEN_ENTIDAD;
         posicionJugadorY = inicio.y + MARGEN_ENTIDAD;
@@ -58,7 +58,7 @@ public class Mundo {
         for (Rectangle rectangulo : mapa.getRectangulos(CAPA_ENEMIGOS)) {
             enemigos.add(new Enemigo(rectangulo.x + MARGEN_ENTIDAD, rectangulo.y + MARGEN_ENTIDAD, Banda.QUISPE));
         }
-        // Los amarillos aparecen en los primeros puntos "tercera" de la capa de spawns.
+        // los amarillos salen en los primeros puntos "tercera" de spawns
         int amarillos = 0;
         for (RectangleMapObject objeto : mapa.getObjetos(CAPA_SPAWNS)) {
             if (SPAWN_TERCERA.equals(objeto.getName()) && amarillos < CANTIDAD_TERCERA) {
@@ -67,7 +67,7 @@ public class Mundo {
                 amarillos++;
             }
         }
-        // Nuestra banda: en la capa de spawns, el nombre "verde" es un pandillero cualquiera.
+        // nuestra banda, en spawns el nombre "verde" es un pandillero cualquiera
         for (RectangleMapObject objeto : mapa.getObjetos(CAPA_SPAWNS)) {
             Rectangle punto = objeto.getRectangle();
             TipoAliado tipo = null;
@@ -82,7 +82,7 @@ public class Mundo {
                 aliados.add(new Aliado(punto.x + MARGEN_ENTIDAD, punto.y + MARGEN_ENTIDAD, tipo));
             }
         }
-        // En Tiled, el nombre de cada acceso es el mapa al que lleva.
+        // en Tiled el nombre de cada acceso es el mapa al que lleva
         for (RectangleMapObject objeto : mapa.getObjetos(CAPA_ACCESOS)) {
             accesos.add(new Acceso(objeto.getRectangle(), objeto.getName(), this));
         }
@@ -92,13 +92,13 @@ public class Mundo {
         for (Rectangle rectangulo : mapa.getRectangulos(CAPA_PUERTAS)) {
             puertas.add(new Puerta(rectangulo));
         }
-        // En Tiled, el nombre de cada objeto dice qué arma es (los mismos del enum Arma).
+        // en Tiled el nombre del objeto dice qué arma es (los mismos del enum Arma)
         for (RectangleMapObject objeto : mapa.getObjetos(CAPA_ARMAS)) {
             armas.add(new ArmaEnElPiso(Arma.valueOf(objeto.getName()), objeto.getRectangle()));
         }
     }
 
-    // Al entrar a este mapa se pone al jugador donde corresponde.
+    // al entrar al mapa se pone al jugador donde va
     public void entrar() {
         jugador.setPosicion(posicionJugadorX, posicionJugadorY);
     }
@@ -110,14 +110,14 @@ public class Mundo {
         destinoPendiente = destino;
     }
 
-    // El mapa al que hay que pasar, o null si no hay que cambiar. Se lee una sola vez.
+    // el mapa al que hay que pasar, o null si no. se lee una sola vez
     public String consumirDestino() {
         String destino = destinoPendiente;
         destinoPendiente = null;
         return destino;
     }
-    // Después de morir: el jugador recupera la vida y este lugar vuelve a funcionar.
-    // Se pierden la plata, las armas y la misión en curso. La reputación queda igual.
+    // después de morir el jugador recupera la vida y el lugar vuelve a andar
+    // se pierden plata, armas y misión en curso. la reputación queda igual
     public void revivirJugador() {
         jugador.curarDelTodo();
         jugador.perderTodo();
@@ -126,7 +126,7 @@ public class Mundo {
         estadoPartida = EstadoPartida.EN_CURSO;
     }
 
-    // Un paso de la simulación. Recibe lo que el jugador quiere hacer en este cuadro.
+    // un paso de la simulación, recibe lo que el jugador quiere hacer en este cuadro
     public void actualizar(float delta, float direccionX, float direccionY,
                            boolean quiereAtacar, boolean quiereInteractuar) {
 
@@ -161,7 +161,7 @@ public class Mundo {
         actualizarEstadoPartida();
     }
 
-    // Colisión de un rectángulo contra las paredes del mapa y las puertas cerradas.
+    // colisión de un rectángulo contra las paredes y las puertas cerradas
     public boolean hayColision(Rectangle limites) {
 
         if (mapa.colisionaConParedes(limites)) {
@@ -196,7 +196,7 @@ public class Mundo {
                 return;
             }
         }
-        // Un arma que no tiene, pisada con la hotbar llena y una casilla elegida.
+        // un arma que no tiene, pisada con la hotbar llena y una casilla elegida
         for (ArmaEnElPiso armaEnElPiso : armas) {
             if (!armaEnElPiso.estaRecogida() && armaEnElPiso.getLimites().overlaps(jugador.getLimites())
                     && !jugador.tieneArma(armaEnElPiso.getArma()) && !jugador.hayCasillaLibre()) {
@@ -231,7 +231,7 @@ public class Mundo {
         eventos.add(arma.esDeFuego() ? EventoMundo.DISPARO : EventoMundo.ATAQUE);
 
         if (arma.esDeFuego()) {
-            // Las pistolas no dañan al instante: sale una bala hacia donde mira el jugador.
+            // las pistolas no dañan al toque, sale una bala hacia donde mira
             balas.add(new Bala(jugador.getCentroX(), jugador.getCentroY(), jugador.getDireccion(), arma));
             return;
         }
@@ -263,7 +263,7 @@ public class Mundo {
         return partida.getReputacion(banda);
     }
 
-    // Donde murió queda un billete y, si estaba armado, su arma al lado.
+    // donde murió queda un billete y su arma al lado si tenía
     private void dejarRecompensa(Enemigo enemigo) {
 
         billetes.add(new Billete(cuadradoEn(enemigo.getCentroX(), enemigo.getCentroY()),
@@ -294,7 +294,7 @@ public class Mundo {
     private Rectangle cuadradoEn(float centroX, float centroY) {
         return new Rectangle(centroX - TAMANIO_ARMA / 2f, centroY - TAMANIO_ARMA / 2f, TAMANIO_ARMA, TAMANIO_ARMA);
     }
-    // Mueve cada bala y la saca si chocó con una pared o le pegó a un enemigo.
+    // mueve cada bala y la saca si chocó con una pared o le pegó a un enemigo
     private void actualizarBalas(float delta) {
 
         for (int i = balas.size() - 1; i >= 0; i--) {
@@ -323,7 +323,7 @@ public class Mundo {
 
         for (ArmaEnElPiso armaEnElPiso : armas) {
             if (!armaEnElPiso.getLimites().overlaps(jugador.getLimites())) {
-                armaEnElPiso.setRecienSoltada(false); // ya se alejó: se puede volver a juntar
+                armaEnElPiso.setRecienSoltada(false); // ya se alejó, se puede volver a juntar
             } else if (!armaEnElPiso.estaRecogida() && !armaEnElPiso.esRecienSoltada()
                     && jugador.agregarArma(armaEnElPiso.getArma())) {
                 armaEnElPiso.recoger();
@@ -332,7 +332,7 @@ public class Mundo {
         }
     }
 
-    // Deja en el piso el arma de la casilla elegida. Con el puño no hace nada.
+    // tira al piso el arma de la casilla elegida, con el puño no hace nada
     public void soltarArma() {
 
         if (jugador.getCasillaElegida() < 0) {
@@ -341,7 +341,7 @@ public class Mundo {
         Rectangle lugar = cuadradoEn(jugador.getCentroX(), jugador.getCentroY());
         armas.add(new ArmaEnElPiso(jugador.soltarArma(), lugar));
 
-        // La soltada (y cualquier otra que tenga abajo) no se junta hasta que se aleje.
+        // la soltada (y cualquier otra que haya abajo) no se junta hasta que te alejás
         for (ArmaEnElPiso armaEnElPiso : armas) {
             if (armaEnElPiso.getLimites().overlaps(jugador.getLimites())) {
                 armaEnElPiso.setRecienSoltada(true);
@@ -358,7 +358,7 @@ public class Mundo {
         if (!jugador.estaViva()) {
             estadoPartida = EstadoPartida.DERROTA;
         } else if (partida.getMision().estaCumplida()) {
-            // Cumplir una misión no corta el juego: se avisa y se sigue en modo libre.
+            // cumplir la misión no corta el juego, se avisa y sigue en modo libre
             partida.getMision().terminar();
             eventos.add(EventoMundo.MISION_COMPLETADA);
         }

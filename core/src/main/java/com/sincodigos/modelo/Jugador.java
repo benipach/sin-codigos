@@ -1,7 +1,7 @@
 package com.sincodigos.modelo;
 
-// El personaje que controla el jugador. Se mueve en 8 direcciones, ataca cuerpo a cuerpo,
-// junta plata y tiene un instante de invulnerabilidad después de recibir daño.
+// el personaje que manejás. se mueve en 8 direcciones, ataca, junta plata
+// y queda invulnerable un ratito después de que lo golpean
 public class Jugador extends Entidad {
     public static final float TAMANIO = 24f;
     public static final int VIDA_MAXIMA = 100;
@@ -11,7 +11,7 @@ public class Jugador extends Entidad {
     private static final int NINGUNA_CASILLA = -1;
     private static final float DURACION_ATAQUE = 0.2f;
 
-    // La hotbar: cada casilla guarda un arma, o null si está vacía.
+    // la hotbar, cada casilla tiene un arma o null si está vacía
     private final Arma[] casillas = new Arma[CANTIDAD_CASILLAS];
     private int casillaElegida = NINGUNA_CASILLA;
 
@@ -26,7 +26,7 @@ public class Jugador extends Entidad {
         super(posicionX, posicionY, TAMANIO, TAMANIO, VIDA_MAXIMA);
     }
 
-    // direccionX y direccionY valen -1, 0 o 1 según las teclas apretadas.
+    // direccionX y direccionY son -1, 0 o 1 según las teclas
     public void actualizar(float delta, float direccionX, float direccionY, Mundo mundo) {
 
         tiempoHastaProximoAtaque = Math.max(0f, tiempoHastaProximoAtaque - delta);
@@ -38,7 +38,7 @@ public class Jugador extends Entidad {
             return;
         }
 
-        // Se normaliza el vector para que en diagonal no vaya más rápido.
+        // se normaliza para que en diagonal no vaya más rápido
         float longitud = (float) Math.sqrt(direccionX * direccionX + direccionY * direccionY);
         float desplazamientoX = direccionX / longitud * VELOCIDAD * delta;
         float desplazamientoY = direccionY / longitud * VELOCIDAD * delta;
@@ -71,17 +71,17 @@ public class Jugador extends Entidad {
         tiempoAtacando = DURACION_ATAQUE;
     }
 
-    // Mientras dura el golpe o el disparo, la vista muestra la animación de ataque.
+    // mientras dura el golpe o el disparo la vista muestra la animación de ataque
     public boolean estaAtacando() {
         return tiempoAtacando > 0f;
     }
 
-    // De 0 (recién empieza el ataque) a 1 (termina).
+    // de 0 (arranca el ataque) a 1 (termina)
     public float getProgresoAtaque() {
         return 1f - tiempoAtacando / DURACION_ATAQUE;
     }
 
-    // El arma con la que pega ahora: la de la casilla elegida, o el puño si no hay ninguna.
+    // el arma con la que pega ahora, la de la casilla elegida o el puño
     public Arma getArma() {
         if (casillaElegida == NINGUNA_CASILLA) {
             return Arma.PUNIO;
@@ -89,7 +89,7 @@ public class Jugador extends Entidad {
         return casillas[casillaElegida];
     }
 
-    // Guarda el arma en la primera casilla libre. Devuelve false si ya la tiene o no hay lugar.
+    // la guarda en la primera casilla libre, false si ya la tiene o no hay lugar
     public boolean agregarArma(Arma arma) {
 
         for (int i = 0; i < CANTIDAD_CASILLAS; i++) {
@@ -106,7 +106,7 @@ public class Jugador extends Entidad {
         return false;
     }
 
-    // Elegir la casilla que ya estaba elegida la suelta (vuelve al puño). Las vacías se ignoran.
+    // si elegís la que ya estaba elegida se suelta (vuelve al puño). las vacías se ignoran
     public void elegirCasilla(int casilla) {
 
         if (casillas[casilla] == null) {
@@ -124,19 +124,19 @@ public class Jugador extends Entidad {
         return false;
     }
 
-    // Una casilla vacía vale null.
+    // casilla vacía = null
     public boolean hayCasillaLibre() {
         return tieneArma(null);
     }
 
-    // Pone el arma nueva en la casilla elegida y devuelve la que estaba.
+    // pone el arma nueva en la casilla elegida y devuelve la que había
     public Arma cambiarArmaElegida(Arma nueva) {
         Arma anterior = casillas[casillaElegida];
         casillas[casillaElegida] = nueva;
         return anterior;
     }
 
-    // Vacía la casilla elegida, vuelve al puño y devuelve el arma que había.
+    // vacía la casilla elegida, vuelve al puño y devuelve el arma que había
     public Arma soltarArma() {
         Arma soltada = casillas[casillaElegida];
         casillas[casillaElegida] = null;
@@ -152,7 +152,7 @@ public class Jugador extends Entidad {
         return casillaElegida;
     }
 
-    // Devuelve true si el golpe se aplicó; si está invulnerable lo ignora.
+    // true si el golpe entró, si está invulnerable lo ignora
     public boolean recibirDanioConInvulnerabilidad(int cantidad) {
 
         if (tiempoInvulnerable > 0f) {
@@ -163,7 +163,7 @@ public class Jugador extends Entidad {
         return true;
     }
 
-    // Al morir se pierde la plata y todas las armas.
+    // al morir pierde la plata y las armas
     public void perderTodo() {
         plata = 0;
         for (int i = 0; i < CANTIDAD_CASILLAS; i++) {

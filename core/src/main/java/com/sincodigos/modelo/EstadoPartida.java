@@ -1,6 +1,6 @@
 package com.sincodigos.modelo;
 
-// Cómo va la partida. Cuando deja de ser EN_CURSO, la pantalla de juego muestra el cartel que corresponda.
+// cómo va la partida, cuando deja de ser EN_CURSO se muestra el cartel que toque
 public enum EstadoPartida {
     EN_CURSO,
     VICTORIA,

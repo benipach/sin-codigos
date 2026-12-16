@@ -4,9 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 
-// Maneja toda la música y los efectos de sonido, con volumen general y silencio.
-// Los archivos de audio están en assets/audio/. Hay un solo gestor para todo el juego
-// (lo crea SinCodigosGame) para que la configuración de volumen se conserve entre pantallas.
+// maneja la música y los efectos, con volumen y silencio
+// los audios están en assets/audio. hay un solo gestor para todo el juego
+// (lo crea SinCodigosGame) así el volumen no se resetea al cambiar de pantalla
 public class GestorAudio {
     private static final float VOLUMEN_INICIAL = 0.5f;
     private static final float PASO_VOLUMEN = 0.1f;
@@ -108,7 +108,7 @@ public class GestorAudio {
         musicaFondo.setVolume(silenciado ? 0f : volumen * FACTOR_MUSICA);
     }
 
-    // Texto para mostrar en el HUD, por ejemplo "Volumen: 50%" o "Volumen: SILENCIO".
+    // el texto que va en el hud (Volumen: 50% o SILENCIO)
     public String getTextoVolumen() {
         if (silenciado) {
             return "Volumen: SILENCIO";

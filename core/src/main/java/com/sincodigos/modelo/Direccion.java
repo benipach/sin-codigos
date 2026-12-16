@@ -1,6 +1,6 @@
 package com.sincodigos.modelo;
 
-// Hacia dónde mira un personaje. La vista la usa para elegir qué fila del spritesheet dibujar.
+// hacia dónde mira el personaje, la vista lo usa para elegir la fila del spritesheet
 public enum Direccion {
     ABAJO,
     ARRIBA,

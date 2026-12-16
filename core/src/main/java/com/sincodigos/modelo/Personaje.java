@@ -2,9 +2,9 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.MathUtils;
 
-// Base de los personajes que maneja la computadora (enemigos y aliados): saben pasear.
-// Cada tanto sortean para dónde ir (o quedarse quietos). Aparecen en la zona de su banda
-// y después andan por donde quieran.
+// base de los personajes que maneja la compu (enemigos y aliados), saben pasear
+// cada tanto sortean para dónde ir (o quedarse quietos). aparecen en la zona de su banda
+// y después andan por donde quieran
 public abstract class Personaje extends Entidad {
     private static final float VELOCIDAD_PASEO = 35f;
 
@@ -49,7 +49,7 @@ public abstract class Personaje extends Entidad {
                 moverConColisiones(paso, 0f, mundo);
                 break;
         }
-        // Si chocó, en el próximo cuadro elige otro rumbo.
+        // si chocó, en el próximo cuadro elige otro rumbo
         if (posicionX == antesX && posicionY == antesY) {
             tiempoHastaCambiar = 0f;
         }
@@ -57,7 +57,7 @@ public abstract class Personaje extends Entidad {
 
     private Direccion elegirRumbo() {
 
-        // Una de cada tres veces se queda quieto.
+        // una de cada tres veces se queda quieto
         if (MathUtils.randomBoolean(0.33f)) {
             return null;
         }

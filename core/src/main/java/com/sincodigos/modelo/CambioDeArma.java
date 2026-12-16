@@ -2,8 +2,8 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.Rectangle;
 
-// Lo que se puede hacer con E cuando se pisa un arma y la hotbar está llena:
-// cambiar el arma de la casilla elegida por la del piso.
+// lo que hace E cuando pisás un arma y la hotbar está llena
+// cambia el arma de la casilla elegida por la del piso
 public class CambioDeArma implements Interactuable {
     private final Jugador jugador;
     private final ArmaEnElPiso armaEnElPiso;

@@ -7,9 +7,9 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.sincodigos.modelo.Direccion;
 
-// Animación de un personaje (caminar o atacar), cortada de un spritesheet.
-// El spritesheet tiene 4 filas (una por dirección) y cuadros de 32x32. El de caminar tiene
-// 3 columnas (paso izquierdo, parado y paso derecho); el de atacar tiene 4.
+// animación de un personaje (caminar o atacar) cortada de un spritesheet
+// la hoja tiene 4 filas (una por dirección) y cuadros de 32x32. la de caminar tiene
+// 3 columnas (paso izquierdo, parado y paso derecho) y la de atacar 4
 public class AnimacionPersonaje {
     private static final int TAMANIO_CUADRO = 32;
     private static final float DURACION_CUADRO = 0.125f;
@@ -23,18 +23,18 @@ public class AnimacionPersonaje {
         hojaDeSprites = new Texture(rutaSpritesheet);
         hojaDeSprites.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
-        // split() corta la hoja en una matriz [fila][columna] de cuadros.
+        // split() corta la hoja en una matriz [fila][columna]
         TextureRegion[][] cuadros = TextureRegion.split(hojaDeSprites, TAMANIO_CUADRO, TAMANIO_CUADRO);
 
         for (Direccion direccion : Direccion.values()) {
             Animation<TextureRegion> animacion = new Animation<>(DURACION_CUADRO, cuadros[filaDe(direccion)]);
-            // Ida y vuelta (0, 1, 2, 1, 0...) para que el paso se vea continuo.
+            // ida y vuelta (0, 1, 2, 1, 0...) para que el paso se vea seguido
             animacion.setPlayMode(Animation.PlayMode.LOOP_PINGPONG);
             animaciones.put(direccion, animacion);
         }
     }
 
-    // Qué fila del spritesheet corresponde a cada dirección.
+    // qué fila es de cada dirección
     private int filaDe(Direccion direccion) {
 
         switch (direccion) {
@@ -50,7 +50,7 @@ public class AnimacionPersonaje {
         }
     }
 
-    // Si camina, devuelve el cuadro que toca según el tiempo; si está quieto, el del medio.
+    // si camina da el cuadro que toca según el tiempo, si está quieto el del medio
     public TextureRegion getCuadro(Direccion direccion, boolean moviendose, float tiempoAnimacion) {
 
         Animation<TextureRegion> animacion = animaciones.get(direccion);
@@ -60,7 +60,7 @@ public class AnimacionPersonaje {
         return animacion.getKeyFrame(tiempoAnimacion);
     }
 
-    // Para animaciones que se reproducen una sola vez (el ataque): progreso va de 0 a 1.
+    // para las que van una sola vez (el ataque), progreso va de 0 a 1
     public TextureRegion getCuadroPorProgreso(Direccion direccion, float progreso) {
 
         TextureRegion[] cuadros = animaciones.get(direccion).getKeyFrames();

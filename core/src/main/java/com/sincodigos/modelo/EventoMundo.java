@@ -1,7 +1,7 @@
 package com.sincodigos.modelo;
 
-// Cosas que pasan dentro del mundo y que la pantalla quiere saber (para reproducir sonidos, por ejemplo).
-// El modelo no sabe nada de audio: solo avisa qué ocurrió.
+// cosas que pasan en el mundo y que la pantalla necesita saber (para los sonidos, por ejemplo)
+// el modelo no sabe nada de audio, solo avisa qué pasó
 public enum EventoMundo {
     ITEM_RECOGIDO,
     PUERTA_ABIERTA,

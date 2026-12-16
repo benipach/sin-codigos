@@ -1,6 +1,6 @@
 package com.sincodigos.modelo;
 
-// Alguien de nuestra banda (los verdes). Por ahora solo pasea: no pelea ni recibe daño.
+// uno de los nuestros (los verdes), por ahora solo pasea, no pelea ni recibe daño
 public class Aliado extends Personaje {
     public static final float TAMANIO = 24f;
 

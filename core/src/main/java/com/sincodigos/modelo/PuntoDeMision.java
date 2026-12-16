@@ -2,7 +2,7 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.Rectangle;
 
-// El lugar del refugio (la cama) donde se recibe la misión.
+// el lugar del refugio (la cama) donde te dan la misión
 public class PuntoDeMision implements Interactuable {
     private final Rectangle area;
     private final Mision mision;

@@ -2,9 +2,9 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.Rectangle;
 
-// Base de todo lo que se mueve y tiene vida en el mundo (jugador y enemigos).
-// Guarda posición, tamaño y vida, y sabe moverse chocando contra las paredes.
-// No dibuja nada: de eso se encarga la vista.
+// base de todo lo que se mueve y tiene vida (jugador y enemigos)
+// guarda posición, tamaño y vida, y se mueve chocando con las paredes
+// no dibuja nada, eso es de la vista
 public abstract class Entidad {
     protected float posicionX;
     protected float posicionY;
@@ -22,8 +22,8 @@ public abstract class Entidad {
         this.vida = vidaMaxima;
     }
 
-    // Mueve primero en X y después en Y, por separado. Si en algún eje choca, deshace ese eje
-    // y así el personaje "se desliza" por la pared en vez de quedar trabado.
+    // mueve primero en X y después en Y, por separado. si choca en un eje lo deshace
+    // y así se desliza por la pared en vez de quedar trabado
     protected void moverConColisiones(float desplazamientoX, float desplazamientoY, Mundo mundo) {
 
         posicionX += desplazamientoX;
@@ -37,7 +37,7 @@ public abstract class Entidad {
         }
     }
 
-    // Distancia euclidiana entre los centros de las dos entidades.
+    // distancia entre los centros de las dos entidades
     public float distanciaA(Entidad otra) {
         float diferenciaX = otra.getCentroX() - getCentroX();
         float diferenciaY = otra.getCentroY() - getCentroY();

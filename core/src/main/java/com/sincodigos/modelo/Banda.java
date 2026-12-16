@@ -2,10 +2,10 @@ package com.sincodigos.modelo;
 
 import com.badlogic.gdx.math.MathUtils;
 
-// A qué banda pertenece un enemigo, cuánto paga al morir y con qué armas puede aparecer.
-// Los amarillos pagan más y llevan mejores armas, pero matarlos baja la reputación.
+// la banda del enemigo, cuánto paga al morir y con qué armas puede aparecer
+// los amarillos pagan más y llevan mejores armas, pero matarlos baja la reputación
 public enum Banda {
-    //      plata mínima y máxima (en miles), probabilidad de aparecer armado, armas que puede llevar
+    //      plata mín y máx (en miles), probabilidad de venir armado, armas posibles
     QUISPE( 10, 30, 0.6f, Arma.CUCHILLO, Arma.PISTOLA_22),                    // los rojos
     TERCERA(40, 80, 0.8f, Arma.MACHETE, Arma.PISTOLA_9MM, Arma.MAGNUM_357);   // los amarillos
 
@@ -21,12 +21,12 @@ public enum Banda {
         this.armas = armas;
     }
 
-    // Se sortea cuando el enemigo muere. Va en miles para que salgan montos redondos.
+    // se sortea al morir, en miles para que queden montos redondos
     public int sortearPlata() {
         return MathUtils.random(plataMinima, plataMaxima) * 1000;
     }
 
-    // Se sortea cuando el enemigo aparece. PUNIO significa que salió desarmado.
+    // se sortea al aparecer, PUNIO es que salió sin arma
     public Arma sortearArma() {
         if (!MathUtils.randomBoolean(probabilidadArma)) {
             return Arma.PUNIO;

@@ -24,16 +24,16 @@ import com.sincodigos.modelo.Mundo;
 import com.sincodigos.modelo.Partida;
 import com.sincodigos.vista.VistaMundo;
 
-// Pantalla de la partida en curso. Une las piezas: lee la entrada, actualiza el Mundo,
-// mueve la cámara detrás del jugador, dibuja el mapa y el mundo, y por último el HUD.
-// Tiene tres estados internos: JUGANDO, PAUSADO y MUERTO (el mundo queda quieto con el cartel).
+// pantalla de la partida. junta todo: lee la entrada, actualiza el Mundo,
+// mueve la cámara detrás del jugador, dibuja mapa y mundo, y al final el HUD
+// tiene tres estados: JUGANDO, PAUSADO y MUERTO (el mundo queda quieto con el cartel)
 public class PantallaJuego extends ScreenAdapter {
     private static final String BARRIO = "barrio";
     private static final String REFUGIO = "refugio";
     private static final String RUTA_BARRIO = "mapas/mapa1.tmx";
-    // Evita que un tirón de rendimiento haga "saltar" a los personajes a través de las paredes.
+    // así un tirón de rendimiento no hace "saltar" a los personajes por las paredes
     private static final float DELTA_MAXIMO = 0.05f;
-    // Cuánto puede bajar la cámara más allá del mapa, para que el HUD no tape al jugador.
+    // cuánto puede bajar la cámara más allá del mapa, para que el hud no tape al jugador
     private static final float MARGEN_HUD = 68f;
 
     private enum EstadoJuego {
@@ -47,7 +47,7 @@ public class PantallaJuego extends ScreenAdapter {
     private final OrthographicCamera camara;
     private final Viewport viewport;
     private final Partida partida = new Partida();
-    // Cada lugar se carga la primera vez y queda guardado: al volver está como se dejó.
+    // cada lugar se carga la primera vez y queda guardado, al volver está como lo dejaste
     private final Map<String, Mapa> mapas = new HashMap<>();
     private final Map<String, Mundo> mundos = new HashMap<>();
     private Mapa mapa;
@@ -73,7 +73,7 @@ public class PantallaJuego extends ScreenAdapter {
         entrada = new EntradaJugador();
     }
 
-    // Pasa a otro mapa (barrio o interior), conservando al jugador.
+    // pasa a otro mapa (barrio o interior) conservando al jugador
     private void irA(String lugar) {
 
         if (!mundos.containsKey(lugar)) {
@@ -108,13 +108,13 @@ public class PantallaJuego extends ScreenAdapter {
             actualizar(Math.min(delta, DELTA_MAXIMO));
         }
 
-        // Si se cambió de pantalla, los recursos ya se liberaron y no hay nada más que dibujar.
+        // si se cambió de pantalla ya se liberó todo, no hay nada más que dibujar
         if (!cerrada) {
             dibujar();
         }
     }
 
-    // Teclas que funcionan siempre (aunque esté en pausa): pausa, salir al menú y volumen.
+    // teclas que andan siempre, hasta en pausa (pausa, salir al menú y volumen)
     private void procesarControlesGenerales() {
 
         if (entrada.consumirSilencio()) {
@@ -126,7 +126,7 @@ public class PantallaJuego extends ScreenAdapter {
         if (entrada.consumirBajarVolumen()) {
             audio.bajarVolumen();
         }
-        // Muerto solo se puede revivir o volver al menú.
+        // muerto solo se puede revivir o volver al menú
         if (estado == EstadoJuego.MUERTO) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
                 revivir();
@@ -147,7 +147,7 @@ public class PantallaJuego extends ScreenAdapter {
         }
     }
 
-    // Se revive en el refugio, que es la base y no tiene enemigos.
+    // se revive en el refugio, que es la base y no tiene enemigos
     private void revivir() {
         mundo.revivirJugador();
         irA(REFUGIO);
@@ -195,7 +195,7 @@ public class PantallaJuego extends ScreenAdapter {
         }
     }
 
-    // El mundo avisa qué pasó y acá se decide qué sonido corresponde a cada cosa.
+    // el mundo avisa qué pasó y acá se elige el sonido de cada cosa
     private void reproducirSonidosDeEventos() {
 
         for (EventoMundo evento : mundo.getEventos()) {
@@ -237,7 +237,7 @@ public class PantallaJuego extends ScreenAdapter {
         }
     }
 
-    // La cámara sigue al jugador, pero sin salirse de los bordes del mapa.
+    // la cámara sigue al jugador pero sin salirse de los bordes del mapa
     private void actualizarCamara() {
 
         float mitadAncho = viewport.getWorldWidth() / 2f;
@@ -254,7 +254,7 @@ public class PantallaJuego extends ScreenAdapter {
 
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
-        // Primero el mundo, con la cámara que sigue al jugador...
+        // primero el mundo, con la cámara que sigue al jugador...
         viewport.apply();
         actualizarCamara();
         mapa.dibujar(camara);
@@ -265,12 +265,12 @@ public class PantallaJuego extends ScreenAdapter {
         vistaMundo.dibujar(batch, mundo, tiempoAnimacion);
         batch.end();
 
-        // ...y después el HUD, que tiene su propio viewport y queda fijo en pantalla.
+        // ...y después el hud, que tiene su propio viewport y queda fijo
         hud.actualizar(mundo, audio.getTextoVolumen());
         hud.dibujar();
     }
 
-    // Cambia de pantalla y libera los recursos de esta (el Game no llama a dispose por su cuenta).
+    // cambia de pantalla y libera los recursos de esta (el Game no llama a dispose solo)
     private void cambiarPantalla(Screen nuevaPantalla) {
         cerrada = true;
         juego.setScreen(nuevaPantalla);

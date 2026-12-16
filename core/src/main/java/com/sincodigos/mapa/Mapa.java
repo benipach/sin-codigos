@@ -14,11 +14,9 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 
-// Carga el mapa hecho en Tiled (.tmx), lo dibuja y responde preguntas sobre él:
-// ¿este rectángulo choca con una pared? ¿dónde están los objetos de cada capa?
-// Convención del mapa: la capa de tiles "paredes" es sólida; las capas de objetos
-// "inicio", "enemigos", "puertas", "armas", "spawns", "accesos" y "misiones" dicen
-// dónde va cada cosa.
+// carga el mapa de Tiled (.tmx), lo dibuja y contesta cosas como si un rectángulo choca con una pared
+// la capa de tiles "paredes" es sólida, y las capas de objetos ("inicio", "enemigos", "puertas",
+// "armas", "spawns", "accesos" y "misiones") dicen dónde va cada cosa
 public class Mapa {
     private static final String CAPA_PAREDES = "paredes";
 
@@ -31,7 +29,7 @@ public class Mapa {
 
     public Mapa(String rutaMapa, SpriteBatch batch) {
 
-        // Filtro Nearest para que el pixel art no se vea borroso al escalar.
+        // filtro Nearest para que el pixel art no se vea borroso
         TmxMapLoader.Parameters parametros = new TmxMapLoader.Parameters();
         parametros.generateMipMaps = false;
         parametros.textureMinFilter = Texture.TextureFilter.Nearest;
@@ -51,7 +49,7 @@ public class Mapa {
         renderizador.render();
     }
 
-    // Revisa todos los tiles que toca el rectángulo. Fuera del mapa cuenta como pared.
+    // mira todos los tiles que toca el rectángulo, afuera del mapa cuenta como pared
     public boolean colisionaConParedes(Rectangle limites) {
 
         int tileInicialX = (int) Math.floor(limites.x / tamanioTile);
@@ -72,7 +70,7 @@ public class Mapa {
         return false;
     }
 
-    // Devuelve los rectángulos dibujados en una capa de objetos de Tiled.
+    // los rectángulos de una capa de objetos
     public List<Rectangle> getRectangulos(String nombreCapa) {
 
         List<Rectangle> rectangulos = new ArrayList<>();
@@ -87,7 +85,7 @@ public class Mapa {
         return rectangulos;
     }
 
-    // Igual que getRectangulos, pero devuelve el objeto entero para poder leer su nombre.
+    // lo mismo que getRectangulos pero con el objeto entero, para leer el nombre
     public List<RectangleMapObject> getObjetos(String nombreCapa) {
 
         List<RectangleMapObject> objetos = new ArrayList<>();

@@ -1,8 +1,7 @@
 package com.sincodigos.modelo;
 
-// Enemigo con IA simple de tres estados:
-// IDLE (pasea) -> CHASE (persigue si el jugador entra en su rango de detección)
-// -> ATTACK (golpea si el jugador está muy cerca).
+// enemigo con una IA de tres estados
+// IDLE (pasea) -> CHASE (persigue si te detecta) -> ATTACK (golpea si estás muy cerca)
 public class Enemigo extends Personaje {
     public static final float TAMANIO = 24f;
     public static final int VIDA_MAXIMA = 3;
@@ -26,12 +25,12 @@ public class Enemigo extends Personaje {
         this.arma = banda.sortearArma();
     }
 
-    // hostil: si su banda ataca al jugador apenas lo ve.
+    // hostil = su banda te ataca apenas te ve
     public void actualizar(float delta, Jugador jugador, boolean hostil, Mundo mundo) {
 
         tiempoHastaProximoAtaque = Math.max(0f, tiempoHastaProximoAtaque - delta);
 
-        // Uno que no es hostil se queda quieto, salvo que le hayan pegado.
+        // si no es hostil se queda quieto, salvo que le peguen
         if (hostil || alertado) {
             actualizarEstado(distanciaA(jugador));
         } else {
@@ -48,8 +47,8 @@ public class Enemigo extends Personaje {
         }
     }
 
-    // Decide el estado según la distancia al jugador. Una vez que lo persigue, lo sigue hasta que
-    // se aleja más de RANGO_PERDIDA (mayor que RANGO_DETECCION) para que no titube en el borde.
+    // elige el estado según la distancia al jugador. una vez que persigue sigue hasta que
+    // te alejás más de RANGO_PERDIDA (más grande que RANGO_DETECCION) así no titubea en el borde
     private void actualizarEstado(float distancia) {
 
         if (distancia <= RANGO_ATAQUE) {
@@ -66,7 +65,7 @@ public class Enemigo extends Personaje {
         }
     }
 
-    // Si le pegan queda alertado y viene a buscarte, aunque le hayan disparado de lejos.
+    // si le pegan se alerta y viene, aunque le hayan disparado de lejos
     @Override
     public void recibirDanio(int cantidad) {
         super.recibirDanio(cantidad);
@@ -86,7 +85,7 @@ public class Enemigo extends Personaje {
         float desplazamientoY = diferenciaY / distancia * VELOCIDAD * delta;
         moverConColisiones(desplazamientoX, desplazamientoY, mundo);
 
-        // Mira hacia donde está más lejos el jugador: de costado o arriba/abajo.
+        // mira para el eje donde el jugador está más lejos (costado o arriba/abajo)
         if (Math.abs(diferenciaX) > Math.abs(diferenciaY)) {
             direccion = diferenciaX > 0f ? Direccion.DERECHA : Direccion.IZQUIERDA;
         } else {
@@ -94,7 +93,7 @@ public class Enemigo extends Personaje {
         }
     }
 
-    // Si está en ATTACK y ya pasó el enfriamiento, golpea. Devuelve true si el golpe llegó.
+    // si está en ATTACK y ya pasó el enfriamiento, golpea. true si llegó el golpe
     public boolean intentarAtacar(Jugador jugador) {
 
         if (estado != EstadoIA.ATTACK || tiempoHastaProximoAtaque > 0f) {
