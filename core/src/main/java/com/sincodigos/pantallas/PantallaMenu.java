@@ -19,6 +19,7 @@ public class PantallaMenu extends ScreenAdapter {
     private static final String[] OPCIONES = {"JUGAR", "CONTROLES", "SALIR"};
     private static final int OPCION_JUGAR = 0;
     private static final int OPCION_CONTROLES = 1;
+    private static final int OPCION_SALIR = 2;
     // los botones miden 80x24 y se dibujan al triple
     private static final float ANCHO_BOTON = 240f;
     private static final float ALTO_BOTON = 72f;
@@ -138,7 +139,7 @@ public class PantallaMenu extends ScreenAdapter {
                 return true;
             } else if (elegida == OPCION_CONTROLES) {
                 viendoControles = true;
-            } else {
+            } else if (elegida == OPCION_SALIR) {
                 Gdx.app.exit();
             }
         }
